@@ -1,3 +1,9 @@
+// Order tracking lives in a separate app. Leave TRACK_URL empty to hide the "Track order" links until it is live.
+const TRACK_URL = "";
+document.querySelectorAll("[data-track-link]").forEach(a => {
+  if (TRACK_URL) a.href = TRACK_URL; else a.remove();
+});
+
 // DeFold showcase site, v1 draft.
 // Products: names, prices and fabrics are placeholders (guesses). Photos with `img` come from @defoldthelabel.
 const PRODUCTS = [
