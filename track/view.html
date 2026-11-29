@@ -10,7 +10,7 @@
  <div class="card"><h2>Your items</h2><div style="overflow-x:auto"><table><thead><tr><th>Item</th><th>Fabric</th><th>Size</th><th>Colour</th><th>Qty</th><th>Price</th></tr></thead><tbody id="items"></tbody></table></div>
   <div class="sums" id="sums"></div></div>
  <div class="card hidden" id="mcard"><h2>Your measurements</h2><p class="muted">If anything looks off, let us know in the messages below.</p><div class="mlist" id="mlist"></div></div>
- <div class="card"><h2>Timeline</h2><ul class="timeline" id="timeline"></ul></div>
+ <div class="card"><h2>Timeline</h2><p class="muted">Updates and photos from us appear here. You can comment on any of them.</p><ul class="timeline" id="timeline"></ul></div>
  <div class="card"><h2>Messages</h2><p class="muted">Questions or changes? Leave a message and we'll reply here.</p><div id="comments"></div>
   <form id="cf"><textarea name="text" placeholder="Write a message…" required></textarea><br><br><button>Send</button></form></div>
 </div></main>
@@ -29,12 +29,13 @@ function show(o) {
   $('#due').textContent = o.dueDate ? 'Expected by ' + day(o.dueDate) : '';
   $('#items').replaceChildren(...o.items.map((it) => el('tr', {}, el('td', {}, it.name), el('td', {}, it.fabric || ''), el('td', {}, it.size), el('td', {}, it.color), el('td', {}, it.qty), el('td', {}, money(it.price * it.qty, o.currency)))));
   $('#otype').textContent = o.orderType || '';
-  $('#sums').replaceChildren(el('div', {}, 'Total ', el('strong', {}, money(o.total, o.currency))),
+  $('#sums').replaceChildren(...[el('div', {}, 'Total ', el('strong', {}, money(o.total, o.currency))),
     o.advancePaid ? el('div', {}, 'Advance paid ', money(o.advancePaid, o.currency)) : null,
-    o.advancePaid ? el('div', {}, 'Balance due ', el('strong', {}, money(o.balance, o.currency))) : null);
+    o.advancePaid ? el('div', {}, 'Balance due ', el('strong', {}, money(o.balance, o.currency))) : null].filter(Boolean));
   const ms = Object.entries(o.measurements || {}).sort(([a], [b]) => MEASUREMENTS.indexOf(a) - MEASUREMENTS.indexOf(b)); $('#mcard').classList.toggle('hidden', !ms.length);
   $('#mlist').replaceChildren(...ms.map(([k, v]) => el('div', {}, el('span', { class: 'muted' }, k), el('span', {}, v + ' ' + (o.measurementUnit || 'in')))));
-  renderTimeline($('#timeline'), o.history); renderComments($('#comments'), o.comments, 'customer');
+  renderTimeline($('#timeline'), o.history, o.comments, { viewer: 'customer', force: o._force, onReply: async (uid, text) => { const r = await DB.addCustomerComment(token, text, uid); r._force = true; show(r); } });
+  renderComments($('#comments'), o.comments, 'customer');
 }
 DB.track(token).then(show).catch((x) => { $('#err').replaceChildren(x.message + '. ', el('a', { href: './' }, 'Look up your order again')); });
 $('#cf').onsubmit = async (e) => { e.preventDefault(); const t = e.target.text;

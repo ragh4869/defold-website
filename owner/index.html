@@ -42,13 +42,15 @@
     </form>
    </div>
    <div id="side" class="hidden">
-    <div class="card"><h2>Status</h2><div>Now: <span class="pill" id="cur"></span></div>
-     <label>Change to</label><select id="ns"></select><label>Note for the customer (optional)</label><input id="nn" placeholder="e.g. Tracking no. AB123">
-     <br><br><button id="setStatus">Update status</button></div>
-    <div class="card"><h2>Customer link</h2><p class="muted">Send this to the customer so they can follow the order and message you.</p>
-     <div class="linkbox"><input id="link" readonly><button class="small" id="copy">Copy</button></div></div>
+    <div class="card"><h2>Post an update</h2><div>Status now: <span class="pill" id="cur"></span></div>
+     <label>Status</label><select id="ns"></select>
+     <label>Note for the customer (optional)</label><textarea id="nn" placeholder="e.g. Fabric is cut, here's how the colour looks"></textarea>
+     <label>Photos (optional, up to 6)</label><input type="file" id="np" accept="image/*" multiple>
+     <br><br><button id="setStatus">Post update</button><span class="muted" id="posting"></span><div class="err" id="perr"></div></div>
+    <div class="card"><h2>Customer link</h2><p class="muted">Send this to the customer so they can follow the order, see your updates and photos, and message you. It always shows the latest.</p>
+     <div class="linkbox"><input id="link" readonly><button class="small" id="copy">Copy</button></div><div class="sendrow" id="sendrow"></div></div>
     <div class="card"><h2>Messages</h2><div id="comments"></div><form id="cf"><textarea name="text" placeholder="Reply to the customer…" required></textarea><br><br><button>Send reply</button></form></div>
-    <div class="card"><h2>History</h2><ul class="timeline" id="timeline"></ul></div>
+    <div class="card"><h2>Timeline</h2><ul class="timeline" id="timeline"></ul></div>
    </div>
   </div>
  </div>
@@ -130,9 +132,9 @@ function drawRequests() {
       const rej = el('button', { class: 'ghost', onclick: () => decide(false, rej) }, 'Reject');
       right.append(reply, el('div', { class: 'actions' }, acc, rej), err);
     } else {
-      right.append(el('div', {}, el('span', { class: 'pill ' + r.status }, r.status), ' ', el('span', { class: 'muted' }, when(r.decidedAt))),
+      right.append(...[el('div', {}, el('span', { class: 'pill ' + r.status }, r.status), ' ', el('span', { class: 'muted' }, when(r.decidedAt))),
         r.reply ? el('p', {}, '“' + r.reply + '”') : null,
-        r.orderId ? el('p', {}, el('a', { href: '#' + r.orderId }, 'Open the order →')) : null);
+        r.orderId ? el('p', {}, el('a', { href: '#' + r.orderId }, 'Open the order →')) : null].filter(Boolean));
     }
     return el('div', { class: 'card req' },
       el('div', {}, el('div', { class: 'eyebrow' }, 'Request #' + r.number + ' · received ' + when(r.createdAt)),
@@ -174,11 +176,20 @@ $('#of').onsubmit = async (e) => { e.preventDefault(); const f = e.target;
 function drawSide() {
   const o = current; $('#side').classList.remove('hidden'); $('#etitle').textContent = 'Order #' + o.number + ' · ' + o.customerName;
   $('#cur').textContent = o.status; $('#cur').className = 'pill ' + o.status.replace(/\s/g, '');
-  const i = STATUSES.indexOf(o.status); $('#ns').value = STATUSES[Math.min(i + 1, STATUSES.length - 2)] || o.status;
+  $('#ns').replaceChildren(el('option', { value: '' }, 'Keep as ' + o.status), ...STATUSES.filter((x) => x !== o.status).map((x) => el('option', { value: x }, 'Change to ' + x)));
   $('#link').value = orderLink(o.token);
-  renderComments($('#comments'), o.comments, 'owner'); renderTimeline($('#timeline'), o.history);
+  const msg = `Hi ${o.customerName.split(' ')[0]}, your DÈFOLD order #${o.number} is confirmed! Follow its progress, see photos and message us here: ${orderLink(o.token)}`;
+  $('#sendrow').replaceChildren(...[
+    o.phone ? el('a', { href: waLink(o.phone) + '?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener' }, 'Send on WhatsApp') : null,
+    o.email ? el('a', { href: 'mailto:' + o.email + '?subject=' + encodeURIComponent('Your DÈFOLD order #' + o.number) + '&body=' + encodeURIComponent(msg) }, 'Send by email') : null].filter(Boolean));
+  renderComments($('#comments'), o.comments, 'owner');
+  renderTimeline($('#timeline'), o.history, o.comments, { viewer: 'owner', force: true, onReply: async (uid, text) => { current = await DB.addOwnerComment(current.id, text, uid); drawSide(); } });
 }
-$('#setStatus').onclick = async () => { try { current = await DB.setStatus(current.id, $('#ns').value, $('#nn').value); $('#nn').value = ''; drawSide(); } catch (x) { alert(x.message); } };
+$('#setStatus').onclick = async () => {
+  const b = $('#setStatus'); b.disabled = true; $('#perr').textContent = ''; $('#posting').textContent = $('#np').files.length ? '  Uploading photos…' : '';
+  try { current = await DB.postUpdate(current.id, $('#ns').value, $('#nn').value, $('#np').files); $('#nn').value = ''; $('#np').value = ''; drawSide(); }
+  catch (x) { $('#perr').textContent = x.message; }
+  b.disabled = false; $('#posting').textContent = ''; };
 $('#copy').onclick = () => { navigator.clipboard.writeText($('#link').value); $('#copy').textContent = 'Copied'; setTimeout(() => $('#copy').textContent = 'Copy', 1500); };
 $('#cf').onsubmit = async (e) => { e.preventDefault(); const t = e.target.text;
   try { current = await DB.addOwnerComment(current.id, t.value); t.value = ''; drawSide(); } catch (x) { alert(x.message); } };
