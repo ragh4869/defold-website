@@ -1,5 +1,5 @@
 // Order tracking lives in a separate app. Leave TRACK_URL empty to hide the "Track order" links until it is live.
-const TRACK_URL = "";
+const TRACK_URL = "track/";
 document.querySelectorAll("[data-track-link]").forEach(a => {
   if (TRACK_URL) a.href = TRACK_URL; else a.remove();
 });
