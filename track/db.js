@@ -12,8 +12,8 @@
     measurementUnit: r.measurement_unit, measurementNotes: r.measurement_notes, items: r.items || [],
     currency: r.currency, advancePaid: n(r.advance_paid), dueDate: r.due_date || '', notes: r.notes,
     status: r.status, unreadByOwner: r.unread_by_owner, createdAt: r.created_at, total: totalOf(r.items),
-    history: history.map((h) => ({ status: h.status, note: h.note, at: h.at, kind: h.kind })),
-    comments: comments.map((c) => ({ by: c.author, name: c.name, text: c.body, at: c.at })),
+    history: history.map((h) => ({ id: h.id, status: h.status, note: h.note, at: h.at, kind: h.kind, photos: h.photos || [] })),
+    comments: comments.map((c) => ({ by: c.author, name: c.name, text: c.body, at: c.at, updateId: c.update_id })),
   });
   const clean = (b) => {
     const items = (b.items || []).filter((i) => (i.name || '').trim()).map((i) => ({
@@ -57,9 +57,22 @@
     async createOrder(b) { const { data, error } = await sb.from('orders').insert(clean(b)).select().single(); fail(error); return this.getOrder(data.id); },
     async updateOrder(id, b) { const { error } = await sb.from('orders').update(clean(b)).eq('id', id); fail(error); return this.getOrder(id); },
     async setStatus(id, status, note) { const { error } = await sb.rpc('set_order_status', { p_order: id, p_status: status, p_note: note || '' }); fail(error); return this.getOrder(id); },
-    async addOwnerComment(id, text) {
+    async addOwnerComment(id, text, updateId) {
       if (!text.trim()) throw new Error('Write a message first');
-      const { error } = await sb.from('comments').insert({ order_id: id, author: 'owner', name: 'DÈFOLD', body: text.trim() }); fail(error); return this.getOrder(id);
+      const { error } = await sb.from('comments').insert({ order_id: id, author: 'owner', name: 'DÈFOLD', body: text.trim(), update_id: updateId || null }); fail(error); return this.getOrder(id);
+    },
+    photoUrl(path) { return cfg.url.replace(/\/$/, '') + '/storage/v1/object/public/order-photos/' + path; },
+    async postUpdate(id, status, note, files) {
+      const paths = [];
+      for (const f of [...(files || [])].slice(0, 6)) {
+        const blob = await shrinkImage(f);
+        const hex = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+        const path = id + '/' + hex + '.jpg';
+        const { error } = await sb.storage.from('order-photos').upload(path, blob, { contentType: 'image/jpeg' }); fail(error);
+        paths.push(path);
+      }
+      const { error } = await sb.rpc('post_order_update', { p_order: id, p_status: status || '', p_note: note || '', p_photos: paths }); fail(error);
+      return this.getOrder(id);
     },
     async lookup(number, contact) {
       const { data, error } = await sb.rpc('lookup_order', { p_number: parseInt(number, 10) || 0, p_contact: contact }); fail(error);
@@ -80,6 +93,6 @@
     async decideRequest(id, accept, reply) { const { data, error } = await sb.rpc('decide_order_request', { p_request: id, p_accept: accept, p_reply: reply || '' }); fail(error); return data; },
     async publicStats() { const { data, error } = await sb.rpc('public_stats'); fail(error); return data; },
     async track(token) { const { data, error } = await sb.rpc('track_order', { p_token: token }); fail(error); if (!data) throw new Error('Order not found'); return { ...data, advancePaid: n(data.advancePaid), total: n(data.total), balance: n(data.total) - n(data.advancePaid) }; },
-    async addCustomerComment(token, text) { const { data, error } = await sb.rpc('add_customer_comment', { p_token: token, p_text: text }); fail(error); return { ...data, advancePaid: n(data.advancePaid), total: n(data.total), balance: n(data.total) - n(data.advancePaid) }; },
+    async addCustomerComment(token, text, updateId) { const { data, error } = await sb.rpc('add_customer_comment', { p_token: token, p_text: text, p_update: updateId || null }); fail(error); return { ...data, advancePaid: n(data.advancePaid), total: n(data.total), balance: n(data.total) - n(data.advancePaid) }; },
   };
 })();
