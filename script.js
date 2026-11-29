@@ -111,11 +111,14 @@ const header = document.querySelector(".site-header");
 window.addEventListener("scroll", () => header.classList.toggle("scrolled", window.scrollY > 10), { passive: true });
 
 // Order inquiry form.
-// Not connected to anything yet: the business platform will receive these later.
-// For now inquiries are kept in this browser only so the flow can be tried.
+// The site has no server yet, so an inquiry is sent as a message:
+// to WhatsApp if WHATSAPP_NUMBER is set, otherwise as an Instagram DM (text copied for pasting).
+const WHATSAPP_NUMBER = ""; // e.g. "919876543210" (country code, no + or spaces)
+const INSTAGRAM_DM = "https://ig.me/m/defoldthelabel";
+
 const form = document.getElementById("order-form");
 const status = document.getElementById("form-status");
-form.addEventListener("submit", e => {
+form.addEventListener("submit", async e => {
   e.preventDefault();
   let ok = true;
   form.querySelectorAll("[required]").forEach(el => {
@@ -129,14 +132,27 @@ form.addEventListener("submit", e => {
   if (badEmail) ok = false;
   if (!ok) { status.textContent = "Please add your name and a phone or WhatsApp number (and check the email, if given)."; return; }
 
-  const data = Object.fromEntries(new FormData(form));
-  const ref = "DF-" + Date.now().toString(36).toUpperCase().slice(-6);
-  const saved = JSON.parse(localStorage.getItem("defold-inquiries") || "[]");
-  saved.push({ ref, ...data, createdAt: new Date().toISOString() });
-  localStorage.setItem("defold-inquiries", JSON.stringify(saved));
+  const d = Object.fromEntries(new FormData(form));
+  const service = serviceSelect.options[serviceSelect.selectedIndex].text;
+  const piece = d.piece ? pieceSelect.options[pieceSelect.selectedIndex].text : "";
+  const msg = [
+    "Hi DÈFOLD, I'd like to place an inquiry.",
+    `Name: ${d.name}`,
+    `Phone: ${d.phone}`,
+    d.email && `Email: ${d.email}`,
+    `Service: ${service}`,
+    piece && `Piece: ${piece}`,
+    d.notes && `Details: ${d.notes}`,
+  ].filter(Boolean).join("\n");
 
-  form.reset();
-  status.textContent = `Thank you, ${data.name.split(" ")[0]}. Your inquiry reference is ${ref}. We'll be in touch within two working days.`;
+  if (WHATSAPP_NUMBER) {
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+    status.textContent = "WhatsApp is opening with your inquiry. Just press send.";
+  } else {
+    try { await navigator.clipboard.writeText(msg); } catch (_) {}
+    window.open(INSTAGRAM_DM, "_blank", "noopener");
+    status.innerHTML = 'Your inquiry is copied. Paste it into the Instagram chat that just opened and press send. <a href="' + INSTAGRAM_DM + '" target="_blank" rel="noopener" style="border-bottom:1px solid currentColor">Open Instagram again</a>';
+  }
 });
 
 renderProducts();

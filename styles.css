@@ -304,3 +304,4 @@ a.contact-card:hover { border-color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+.form-note { margin: -0.4rem 0 0; font-size: 0.8rem; color: #a8a8a8; }
