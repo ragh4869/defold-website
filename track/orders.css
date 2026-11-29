@@ -1,0 +1,39 @@
+:root{--ink:#0d0d0d;--muted:#5c5c5c;--line:#dcdcdc;--bg:#f3f3f3;--card:#fff;--accent:#0d0d0d;--ok:#0d0d0d;--warn:#0d0d0d;--bad:#0d0d0d;--serif:'Cormorant Garamond',Georgia,serif;--sans:'Inter',system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;border-bottom:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:14px;font-family:var(--serif);font-size:15px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:var(--ink)}.brand img{height:40px;display:block}
+main{max-width:1100px;margin:0 auto;padding:24px}
+.narrow{max-width:640px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:20px;margin-bottom:18px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0 0 12px;letter-spacing:.01em}h1{font-size:30px}h2{font-size:22px}h3{font-size:15px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:2px;font:inherit;background:#fff}
+textarea{min-height:70px;resize:vertical}
+button{background:var(--ink);color:#fff;letter-spacing:.06em;border:0;border-radius:2px;padding:9px 16px;font:inherit;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}button.small{padding:5px 10px;font-size:13px}
+button:disabled{opacity:.5}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.muted{color:var(--muted)}.err{color:var(--bad);margin-top:8px}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+tr.click{cursor:pointer}tr.click:hover{background:#f5f5f5}
+.pill{display:inline-block;padding:2px 10px;border:1px solid var(--ink);border-radius:99px;font-size:12px;white-space:nowrap;background:#fff}.pill.Delivered{background:var(--ink);color:#fff}.pill.Cancelled{color:var(--muted);border-color:var(--muted);text-decoration:line-through}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warn);margin-left:6px}
+.timeline{list-style:none;padding:0;margin:0}.timeline li{padding:0 0 14px 22px;position:relative;border-left:2px solid var(--line);margin-left:6px}
+.timeline li:before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.timeline li:last-child{border-color:transparent}
+.steps{display:flex;gap:4px;margin:14px 0}.steps div{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps div.on{background:var(--accent)}
+.comment{padding:10px 12px;border-radius:2px;margin:8px 0;background:#f3f3f3;max-width:85%}
+.comment.owner{background:var(--ink);color:#fff;margin-left:auto}.comment.owner .meta{color:#bbb}.comment.customer{background:#f1f1f1;border:1px solid var(--line)}
+.comment .meta{font-size:12px;color:var(--muted)}
+.split{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}@media(max-width:850px){.split{grid-template-columns:1fr}}
+.itemrow{display:grid;grid-template-columns:1.6fr 1.2fr .6fr .9fr .6fr .9fr auto;gap:6px;margin-bottom:6px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar input,.toolbar select{width:auto}
+.linkbox{display:flex;gap:6px}.linkbox input{font-size:13px}
+@media(max-width:500px){th,td{padding:7px 4px;font-size:13px}main{padding:14px}}
+
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px 10px}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px 14px;margin:0}.mlist div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:3px 0}
+.sums{text-align:right;line-height:1.8}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.backlink{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-decoration:none}.backlink:hover{color:var(--ink)}

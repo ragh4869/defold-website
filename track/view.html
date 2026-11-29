@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your order · DÈFOLD</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="orders.css"></head><body>
+<header><a class="brand" href="../"><img src="../logo.png" alt="DÈFOLD"></a><a class="backlink" href="../">← Back to site</a></header>
+<main class="narrow">
+<div id="err" class="err"></div>
+<div id="view" class="hidden">
+ <div class="card"><div class="eyebrow" id="otype"></div><div class="muted" id="num"></div><h1 id="hello"></h1>
+  <div>Current status: <span class="pill" id="status"></span></div><div class="steps" id="steps"></div>
+  <div class="muted" id="due"></div></div>
+ <div class="card"><h2>Your items</h2><div style="overflow-x:auto"><table><thead><tr><th>Item</th><th>Fabric</th><th>Size</th><th>Colour</th><th>Qty</th><th>Price</th></tr></thead><tbody id="items"></tbody></table></div>
+  <div class="sums" id="sums"></div></div>
+ <div class="card hidden" id="mcard"><h2>Your measurements</h2><p class="muted">If anything looks off, let us know in the messages below.</p><div class="mlist" id="mlist"></div></div>
+ <div class="card"><h2>Updates</h2><ul class="timeline" id="timeline"></ul></div>
+ <div class="card"><h2>Messages</h2><p class="muted">Questions or changes? Leave a message and we'll reply here.</p><div id="comments"></div>
+  <form id="cf"><textarea name="text" placeholder="Write a message…" required></textarea><br><br><button>Send</button></form></div>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script><script src="config.js"></script><script src="db.js"></script><script src="common.js"></script><script>
+if (!window.DB) { document.querySelector('main').replaceChildren(el('div', { class: 'card' }, el('p', {}, "Order tracking isn't switched on yet. Please message us on Instagram @defoldthelabel."))); throw new Error('DB not configured'); }
+
+const token = new URLSearchParams(location.search).get('t') || '';
+const FLOW = STATUSES.filter((s) => s !== 'Cancelled');
+function show(o) {
+  $('#view').classList.remove('hidden');
+  $('#num').textContent = 'Order #' + o.number + ' · placed ' + when(o.createdAt);
+  $('#hello').textContent = 'Hi ' + o.customerName.split(' ')[0] + ', here is your order';
+  $('#status').textContent = o.status; $('#status').className = 'pill ' + o.status.replace(/\s/g,'');
+  const idx = FLOW.indexOf(o.status);
+  $('#steps').replaceChildren(...(o.status === 'Cancelled' ? [] : FLOW.map((s, i) => el('div', { class: i <= idx ? 'on' : '', title: s }))));
+  $('#due').textContent = o.dueDate ? 'Expected by ' + day(o.dueDate) : '';
+  $('#items').replaceChildren(...o.items.map((it) => el('tr', {}, el('td', {}, it.name), el('td', {}, it.fabric || ''), el('td', {}, it.size), el('td', {}, it.color), el('td', {}, it.qty), el('td', {}, money(it.price * it.qty, o.currency)))));
+  $('#otype').textContent = o.orderType || '';
+  $('#sums').replaceChildren(el('div', {}, 'Total ', el('strong', {}, money(o.total, o.currency))),
+    o.advancePaid ? el('div', {}, 'Advance paid ', money(o.advancePaid, o.currency)) : null,
+    o.advancePaid ? el('div', {}, 'Balance due ', el('strong', {}, money(o.balance, o.currency))) : null);
+  const ms = Object.entries(o.measurements || {}).sort(([a], [b]) => MEASUREMENTS.indexOf(a) - MEASUREMENTS.indexOf(b)); $('#mcard').classList.toggle('hidden', !ms.length);
+  $('#mlist').replaceChildren(...ms.map(([k, v]) => el('div', {}, el('span', { class: 'muted' }, k), el('span', {}, v + ' ' + (o.measurementUnit || 'in')))));
+  renderTimeline($('#timeline'), o.history); renderComments($('#comments'), o.comments, 'customer');
+}
+DB.track(token).then(show).catch((x) => { $('#err').replaceChildren(x.message + '. ', el('a', { href: './' }, 'Look up your order again')); });
+$('#cf').onsubmit = async (e) => { e.preventDefault(); const t = e.target.text;
+  try { show(await DB.addCustomerComment(token, t.value)); t.value = ''; } catch (x) { alert(x.message); } };
+setInterval(() => DB.track(token).then(show).catch(() => {}), 30000);
+</script></body></html>
