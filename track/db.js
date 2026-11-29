@@ -12,7 +12,7 @@
     measurementUnit: r.measurement_unit, measurementNotes: r.measurement_notes, items: r.items || [],
     currency: r.currency, advancePaid: n(r.advance_paid), dueDate: r.due_date || '', notes: r.notes,
     status: r.status, unreadByOwner: r.unread_by_owner, createdAt: r.created_at, total: totalOf(r.items),
-    history: history.map((h) => ({ status: h.status, note: h.note, at: h.at })),
+    history: history.map((h) => ({ status: h.status, note: h.note, at: h.at, kind: h.kind })),
     comments: comments.map((c) => ({ by: c.author, name: c.name, text: c.body, at: c.at })),
   });
   const clean = (b) => {
@@ -48,7 +48,7 @@
     async getOrder(id) {
       const [o, h, c] = await Promise.all([
         sb.from('orders').select('*').eq('id', id).single(),
-        sb.from('status_history').select('*').eq('order_id', id).order('id'),
+        sb.from('status_history').select('*').eq('order_id', id).order('at').order('id'),
         sb.from('comments').select('*').eq('order_id', id).order('id')]);
       fail(o.error); fail(h.error); fail(c.error);
       if (o.data.unread_by_owner) await sb.from('orders').update({ unread_by_owner: false }).eq('id', id);
@@ -66,6 +66,19 @@
       if (!data) throw new Error("We couldn't find that order. Check the number and the email or phone you ordered with.");
       return data;
     },
+    async submitRequest(b) {
+      const { data, error } = await sb.rpc('submit_order_request', { p_name: b.name || '', p_phone: b.phone || '', p_email: b.email || '',
+        p_service: b.service, p_piece: b.piece || '', p_details: b.details || '', p_needed_by: b.neededBy || null });
+      fail(error); return data;
+    },
+    async requestStatus(token) { const { data, error } = await sb.rpc('request_status', { p_token: token }); fail(error); if (!data) throw new Error('Request not found'); return data; },
+    async listRequests() {
+      const { data, error } = await sb.from('order_requests').select('*').order('created_at', { ascending: false }); fail(error);
+      return data.map((r) => ({ id: r.id, number: r.number, name: r.name, phone: r.phone, email: r.email, service: r.service, piece: r.piece,
+        details: r.details, neededBy: r.needed_by, status: r.status, reply: r.reply, orderId: r.order_id, createdAt: r.created_at, decidedAt: r.decided_at }));
+    },
+    async decideRequest(id, accept, reply) { const { data, error } = await sb.rpc('decide_order_request', { p_request: id, p_accept: accept, p_reply: reply || '' }); fail(error); return data; },
+    async publicStats() { const { data, error } = await sb.rpc('public_stats'); fail(error); return data; },
     async track(token) { const { data, error } = await sb.rpc('track_order', { p_token: token }); fail(error); if (!data) throw new Error('Order not found'); return { ...data, advancePaid: n(data.advancePaid), total: n(data.total), balance: n(data.total) - n(data.advancePaid) }; },
     async addCustomerComment(token, text) { const { data, error } = await sb.rpc('add_customer_comment', { p_token: token, p_text: text }); fail(error); return { ...data, advancePaid: n(data.advancePaid), total: n(data.total), balance: n(data.total) - n(data.advancePaid) }; },
   };

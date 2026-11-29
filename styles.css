@@ -274,6 +274,8 @@ a.contact-card:hover { border-color: var(--ink); }
 .order-form input:focus, .order-form select:focus, .order-form textarea:focus { outline: none; border-color: var(--paper); }
 .order-form .invalid { border-color: #e08a7a !important; }
 .order-form button { justify-self: start; margin-top: 0.5rem; }
+.field-hint { margin: -0.7rem 0 0; font-size: 0.8rem; color: #a8a8a8; }
+.order-form input[type=date] { color-scheme: dark; }
 .form-status { margin: 0; font-size: 0.92rem; color: #e6e6e6; min-height: 1.5em; }
 
 /* Footer */
@@ -329,3 +331,10 @@ a.contact-card:hover { border-color: var(--ink); }
 .btn-outline-light { background: transparent; color: var(--paper); border-color: #888; }
 .btn-outline-light:hover { border-color: var(--paper); }
 .contact-email { font-size: 1.1rem; word-break: break-all; }
+
+/* Track record (shown once enough orders are delivered) */
+.record-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.record-stat { background: var(--paper); padding: 2rem 1.5rem; display: grid; gap: 0.5rem; }
+.record-num { font-family: var(--serif); font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1; }
+.record-label { color: var(--ink-soft); font-size: 0.95rem; }
+@media (max-width: 700px) { .record-grid { grid-template-columns: 1fr; } }

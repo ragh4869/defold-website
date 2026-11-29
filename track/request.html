@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Your request · DÈFOLD</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="orders.css"></head><body>
+<header><a class="brand" href="../"><img src="../logo.png" alt="DÈFOLD"></a><a class="backlink" href="../">← Back to site</a></header>
+<main class="narrow">
+<div id="err" class="err"></div>
+<div id="view" class="hidden">
+ <div class="card hidden" id="sent"><h2>Thank you, your request is sent.</h2><p>We'll look at our schedule and reply here, usually within a day. <strong>Save or bookmark this page</strong> to check back.</p>
+  <div class="linkbox"><input id="link" readonly><button class="small" id="copy">Copy link</button></div></div>
+ <div class="card"><div class="eyebrow" id="num"></div><h1 id="title"></h1>
+  <div>Status: <span class="pill" id="status"></span></div><p id="msg"></p><p id="reply"></p><p id="go"></p></div>
+ <div class="card"><h2>What you asked for</h2><p id="what"></p><p class="muted" id="by"></p><p id="details" style="white-space:pre-wrap"></p></div>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script><script src="config.js"></script><script src="db.js"></script><script src="common.js"></script><script>
+if (!window.DB) { document.querySelector('main').replaceChildren(el('div', { class: 'card' }, el('p', {}, "Order requests aren't switched on yet. Please message us on Instagram @defoldthelabel."))); throw new Error('DB not configured'); }
+const q = new URLSearchParams(location.search); const token = q.get('r') || '';
+const MSG = { Pending: "We've received your request and will reply soon.", Accepted: "Good news, we can take your order! We'll be in touch about measurements, fabric and price.", Rejected: "Sorry, we can't take this order at the moment." };
+function show(r) {
+  $('#view').classList.remove('hidden');
+  if (q.get('new')) { $('#sent').classList.remove('hidden'); const u = new URL(location.href); u.searchParams.delete('new'); $('#link').value = u.href; }
+  $('#num').textContent = 'Request #' + r.number + ' · sent ' + when(r.createdAt);
+  $('#title').textContent = 'Hi ' + r.name.split(' ')[0] + ', here is your request';
+  $('#status').textContent = r.status === 'Pending' ? 'Waiting for reply' : r.status; $('#status').className = 'pill ' + r.status;
+  $('#msg').textContent = MSG[r.status] || '';
+  $('#reply').replaceChildren(...(r.reply ? [el('strong', {}, 'Message from DÈFOLD: '), r.reply] : []));
+  $('#go').replaceChildren(...(r.orderToken ? [el('a', { class: 'big', href: 'view.html?t=' + r.orderToken }, 'Track order #' + r.orderNumber + ' →')] : []));
+  $('#what').textContent = r.service + (r.piece ? ' · ' + r.piece : '');
+  $('#by').textContent = 'Needed by ' + day(r.neededBy);
+  $('#details').textContent = r.details || '';
+}
+DB.requestStatus(token).then(show).catch((x) => { $('#err').replaceChildren(x.message + '. Please message us on Instagram @defoldthelabel.'); });
+$('#copy').onclick = () => { navigator.clipboard.writeText($('#link').value); $('#copy').textContent = 'Copied'; setTimeout(() => $('#copy').textContent = 'Copy link', 1500); };
+</script></body></html>

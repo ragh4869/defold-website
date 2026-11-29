@@ -6,6 +6,12 @@
 <div id="login" class="card narrow hidden"><h1>Owner login</h1><form id="lf"><label>Email</label><input type="email" name="email" required><label>Password</label><input type="password" name="password" required><br><br><button>Log in</button><div class="err" id="lerr"></div></form></div>
 
 <div id="app" class="hidden">
+ <div class="tabs" id="tabs"><button data-h="">Orders</button><button data-h="requests">Requests<span class="count hidden" id="pc"></span></button></div>
+ <div id="requests" class="hidden">
+  <div class="toolbar"><h1 style="margin:0;flex:1">Requests</h1>
+   <select id="rs"><option value="Pending">Waiting for you</option><option value="Accepted">Accepted</option><option value="Rejected">Rejected</option><option value="">All</option></select></div>
+  <div id="reqs"></div>
+ </div>
  <div id="list">
   <div class="toolbar"><h1 style="margin:0;flex:1">Orders</h1>
    <input id="q" placeholder="Search name, #, phone…"><select id="fs"><option value="">All statuses</option></select>
@@ -50,6 +56,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script><script src="../track/config.js"></script><script src="../track/db.js"></script><script src="../track/common.js"></script><script>
 if (!window.DB) { document.querySelector('main').replaceChildren(el('div', { class: 'card' }, el('p', {}, "Order tracking isn't switched on yet. Please message us on Instagram @defoldthelabel."))); throw new Error('DB not configured'); }
 
+let requests = [];
 let MEAS = [], orders = [], current = null;
 async function start() {
   const meta = { statuses: STATUSES, orderTypes: ORDER_TYPES, sources: SOURCES, measurements: MEASUREMENTS, admin: await DB.isOwner() };
@@ -81,13 +88,60 @@ $('#back').onclick = () => { location.hash = ''; };
 window.onhashchange = route;
 
 async function route() {
-  const h = location.hash.slice(1);
-  $('#list').classList.toggle('hidden', !!h); $('#editor').classList.toggle('hidden', !h);
+  const h = location.hash.slice(1); const isReq = h === 'requests';
+  $('#list').classList.toggle('hidden', !!h); $('#requests').classList.toggle('hidden', !isReq);
+  $('#editor').classList.toggle('hidden', !h || isReq); $('#tabs').classList.toggle('hidden', !!h && !isReq);
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.h === (isReq ? 'requests' : '')));
+  loadRequests().catch(() => {});
+  if (isReq) { current = null; return; }
   if (!h) { current = null; return loadList(); }
   $('#oerr').textContent = ''; $('#saved').textContent = '';
   if (h === 'new') { current = null; fillForm({ items: [{}], currency: 'INR' }); $('#etitle').textContent = 'New order'; $('#side').classList.add('hidden'); return; }
   try { current = await DB.getOrder(h); } catch (x) { $('#oerr').textContent = x.message; return; }
   fillForm(current); drawSide();
+}
+document.querySelectorAll('#tabs button').forEach((b) => { b.onclick = () => { location.hash = b.dataset.h; }; });
+$('#rs').onchange = drawRequests;
+async function loadRequests() {
+  [requests, orders] = await Promise.all([DB.listRequests(), DB.listOrders()]);
+  const n = requests.filter((r) => r.status === 'Pending').length;
+  $('#pc').textContent = n; $('#pc').classList.toggle('hidden', !n);
+  drawRequests();
+}
+const waLink = (phone) => { let d = phone.replace(/\D/g, ''); if (d.length === 10) d = '91' + d; return 'https://wa.me/' + d; };
+function drawRequests() {
+  const f = $('#rs').value; const shown = requests.filter((r) => !f || r.status === f);
+  const active = orders.filter((o) => !['Delivered', 'Cancelled'].includes(o.status));
+  if (!shown.length) return $('#reqs').replaceChildren(el('div', { class: 'card muted' }, f === 'Pending' ? 'No requests waiting. New ones from the website appear here.' : 'Nothing here yet.'));
+  $('#reqs').replaceChildren(...shown.map((r) => {
+    const dueBefore = active.filter((o) => o.dueDate && o.dueDate <= r.neededBy).length;
+    const reply = el('input', { placeholder: 'Message to the customer (optional), e.g. "Fully booked that week"' });
+    const err = el('div', { class: 'err' });
+    const decide = async (accept, btn) => {
+      btn.disabled = true; err.textContent = '';
+      try { const id = await DB.decideRequest(r.id, accept, reply.value); if (accept && id) location.hash = id; else await loadRequests(); }
+      catch (x) { err.textContent = x.message; btn.disabled = false; }
+    };
+    const right = el('div', {},
+      el('div', { class: 'eyebrow' }, 'Needed by'), el('div', { class: 'big' }, day(r.neededBy)), el('div', { class: 'muted' }, inDays(r.neededBy)),
+      el('p', { class: 'load' }, `You have ${active.length} active order${active.length === 1 ? '' : 's'}, ${dueBefore} due on or before this date.`));
+    if (r.status === 'Pending') {
+      const acc = el('button', { onclick: () => decide(true, acc) }, 'Accept and create order');
+      const rej = el('button', { class: 'ghost', onclick: () => decide(false, rej) }, 'Reject');
+      right.append(reply, el('div', { class: 'actions' }, acc, rej), err);
+    } else {
+      right.append(el('div', {}, el('span', { class: 'pill ' + r.status }, r.status), ' ', el('span', { class: 'muted' }, when(r.decidedAt))),
+        r.reply ? el('p', {}, '“' + r.reply + '”') : null,
+        r.orderId ? el('p', {}, el('a', { href: '#' + r.orderId }, 'Open the order →')) : null);
+    }
+    return el('div', { class: 'card req' },
+      el('div', {}, el('div', { class: 'eyebrow' }, 'Request #' + r.number + ' · received ' + when(r.createdAt)),
+        el('h2', { style: 'margin:6px 0' }, r.name), el('div', {}, r.service + (r.piece ? ' · ' + r.piece : '')),
+        r.details ? el('div', { class: 'details' }, r.details) : el('p', { class: 'muted' }, 'No details given.'),
+        el('div', { class: 'muted' }, el('a', { href: waLink(r.phone), target: '_blank', rel: 'noopener' }, r.phone + ' (WhatsApp)'),
+          r.email ? ' · ' : '', r.email ? el('a', { href: 'mailto:' + r.email }, r.email) : null)),
+      right);
+  }));
 }
 function itemRow(it = {}) {
   const r = el('div', { class: 'itemrow' },
