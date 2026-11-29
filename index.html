@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DÈFOLD | Custom & made-to-measure clothing for women and men</title>
+  <meta name="description" content="DÈFOLD is a premium label for women's and men's wear: custom designs, made-to-measure pieces and alterations in quality cotton and natural fabrics.">
+  <link rel="icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- PLACEHOLDER NOTE: copy marked with data-placeholder is a guess and should be replaced with DÈFOLD's real details. -->
+  <div class="draft-banner" role="note">Draft preview: product names, prices and some details are placeholders.</div>
+
+  <header class="site-header">
+    <a href="#top" class="logo" aria-label="DÈFOLD home"><img src="logo.png" alt="DÈFOLD"></a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span></span><span></span>
+    </button>
+    <nav id="site-nav" class="site-nav">
+      <a href="#collection">Collection</a>
+      <a href="#services">Services</a>
+      <a href="#lookbook">Instagram</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="#order" class="nav-cta">Order inquiry</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Indian + Western · Slow fashion · Bengaluru</p>
+        <h1>A fashion story<br><em>told in folds.</em></h1>
+        <p class="lede">Custom designs, made-to-measure pieces and expert alterations, crafted only in quality cotton and natural fabrics. Never polyester.</p>
+        <div class="hero-actions">
+          <a href="#collection" class="btn btn-dark">Explore the collection</a>
+          <a href="#order" class="btn btn-line">Start a custom order</a>
+        </div>
+      </div>
+      <div class="hero-image photo">
+        <img src="images/black-lehenga.jpg" alt="A DÈFOLD black lehenga photographed under festive lights">
+      </div>
+    </section>
+
+    <!-- VALUES STRIP -->
+    <section class="strip" aria-label="Highlights">
+      <div><strong>Quality cotton only</strong><span>Natural fabrics, never polyester</span></div>
+      <div><strong>Made to your measure</strong><span>Every piece cut for you</span></div>
+      <div><strong>Track your order</strong><span>Follow every step online</span></div>
+    </section>
+
+    <!-- COLLECTION -->
+    <section id="collection" class="section">
+      <div class="section-head">
+        <p class="eyebrow">The collection</p>
+        <h2>Featured pieces</h2>
+        <p class="section-sub">Every piece can be made to your measurements or adjusted to your taste.</p>
+        <div class="filters" role="tablist" aria-label="Filter by category">
+          <button class="filter is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button class="filter" data-filter="women" role="tab" aria-selected="false">Women</button>
+          <button class="filter" data-filter="men" role="tab" aria-selected="false">Men</button>
+        </div>
+      </div>
+      <div class="product-grid" id="product-grid">
+        <!-- Filled by script.js from the PRODUCTS list -->
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services" class="section section-tint">
+      <div class="section-head">
+        <p class="eyebrow">Services</p>
+        <h2>Three ways we work with you</h2>
+      </div>
+      <div class="services">
+        <article class="service">
+          <span class="service-num">01</span>
+          <h3>Custom design</h3>
+          <p>Bring an idea, a reference or an occasion. We design a new piece with you and make it from scratch.</p>
+          <a href="#order" class="link-line" data-service="custom">Start a design</a>
+        </article>
+        <article class="service">
+          <span class="service-num">02</span>
+          <h3>Made to measure</h3>
+          <p>Choose any piece from the collection and we'll make it to your exact measurements and preferences.</p>
+          <a href="#order" class="link-line" data-service="measure">Order to measure</a>
+        </article>
+        <article class="service">
+          <span class="service-num">03</span>
+          <h3>Alterations</h3>
+          <p>Love something that doesn't quite fit? We readjust and refit your existing clothes so you wear them again.</p>
+          <a href="#order" class="link-line" data-service="alteration">Book an alteration</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- INSTAGRAM / LOOKBOOK -->
+    <section id="lookbook" class="section">
+      <div class="section-head section-head-row">
+        <div>
+          <p class="eyebrow">From our Instagram</p>
+          <h2>Latest looks</h2>
+          <p class="section-sub">Recent pieces from <a class="inline-link" href="https://www.instagram.com/defoldthelabel" target="_blank" rel="noopener">@defoldthelabel</a>. Tap any photo to see the post.</p>
+        </div>
+        <a href="https://www.instagram.com/defoldthelabel" target="_blank" rel="noopener" class="btn btn-line">Follow on Instagram</a>
+      </div>
+      <div class="insta-grid" id="insta-grid">
+        <!-- Filled by script.js from the INSTAGRAM_POSTS list -->
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="section about section-tint">
+      <div class="about-image photo">
+        <img src="images/pink-saree-jewellery.jpg" alt="Close-up of a pink DÈFOLD saree styled with jewellery">
+      </div>
+      <div class="about-text">
+        <p class="eyebrow">About DÈFOLD</p>
+        <h2 data-placeholder>Clothing that fits your life.</h2>
+        <p>DÈFOLD is a Bengaluru label that blends Indian and Western wear for women and men. We design new pieces, make them to your measurements, and give a second life to the clothes you already own.</p>
+        <p>We believe in slow fashion. We work only with quality cotton and natural fabrics, never polyester, because what touches your skin matters. Every order is handled personally, from the first conversation to the final fitting.</p>
+        <dl class="facts">
+          <div><dt>100%</dt><dd>Quality fabrics</dd></div>
+          <div><dt>0%</dt><dd>Polyester</dd></div>
+          <div><dt>1 : 1</dt><dd>Made for you</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ORDER INQUIRY -->
+    <section id="order" class="section section-dark">
+      <div class="order-wrap">
+        <div class="order-intro">
+          <p class="eyebrow">Order inquiry</p>
+          <h2>Tell us what you'd like.</h2>
+          <p>Choose a piece or describe your idea, share your measurements, and we'll confirm the details, price and timing. Once your order is confirmed you'll be able to follow its progress online.</p>
+          <ol class="steps">
+            <li><span>1</span>Send your inquiry</li>
+            <li><span>2</span>We confirm details and price</li>
+            <li><span>3</span>Track your order and leave comments</li>
+          </ol>
+          <p class="order-alt">Prefer to chat? Message us on <a href="https://www.instagram.com/defoldthelabel" target="_blank" rel="noopener">Instagram</a> or <a href="#" data-placeholder>WhatsApp</a>.</p>
+        </div>
+        <form class="order-form" id="order-form" novalidate>
+          <div class="field-row">
+            <label>Full name<input name="name" type="text" autocomplete="name" required></label>
+            <label>Phone or WhatsApp<input name="phone" type="tel" autocomplete="tel" required></label>
+          </div>
+          <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
+          <div class="field-row">
+            <label>What do you need?
+              <select name="service" id="service-select" required>
+                <option value="measure">Made to measure from the collection</option>
+                <option value="custom">A new custom design</option>
+                <option value="alteration">Alteration of my own clothes</option>
+              </select>
+            </label>
+            <label>Piece
+              <select name="piece" id="piece-select">
+                <option value="">Choose a piece (if any)</option>
+              </select>
+            </label>
+          </div>
+          <label>Details, measurements or questions<textarea name="notes" rows="4" placeholder="e.g. occasion, colour, measurements, what needs adjusting, date you need it by"></textarea></label>
+          <button type="submit" class="btn btn-light">Send inquiry</button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+    <!-- CONTACT -->
+    <section id="contact" class="section contact">
+      <div class="section-head">
+        <p class="eyebrow">Contact</p>
+        <h2>Get in touch</h2>
+        <p class="section-sub">Message us any time. We usually reply within a day.</p>
+      </div>
+      <div class="contact-grid">
+        <a class="contact-card" href="https://www.instagram.com/defoldthelabel" target="_blank" rel="noopener">
+          <span class="contact-label">Instagram</span>
+          <span class="contact-value">@defoldthelabel</span>
+          <span class="contact-hint">DM us for orders and questions</span>
+        </a>
+        <a class="contact-card" href="#" data-placeholder>
+          <span class="contact-label">WhatsApp</span>
+          <span class="contact-value">+91 ·· ···· ····</span>
+          <span class="contact-hint">Number to be added</span>
+        </a>
+        <a class="contact-card" href="#" data-placeholder>
+          <span class="contact-label">Email</span>
+          <span class="contact-value">To be added</span>
+          <span class="contact-hint">For detailed custom requests</span>
+        </a>
+        <div class="contact-card">
+          <span class="contact-label">Studio</span>
+          <span class="contact-value">Bengaluru, India</span>
+          <span class="contact-hint">Fittings by appointment</span>
+        </div>
+        <a class="contact-card" href="https://www.amazon.com/dp/B0HHZ3W7L9" target="_blank" rel="noopener">
+          <span class="contact-label">Shop on Amazon</span>
+          <span class="contact-value">DÈFOLD on Amazon</span>
+          <span class="contact-hint">Selected ready-to-ship pieces</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <img src="logo.png" alt="DÈFOLD" class="footer-logo">
+      <p>A fashion story told in folds. Indian + Western wear, custom made for women and men.</p>
+    </div>
+    <div class="footer-links">
+      <a href="#collection">Collection</a>
+      <a href="#services">Services</a>
+      <a href="#lookbook">Instagram</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="#order">Order inquiry</a>
+    </div>
+    <div class="footer-contact">
+      <a href="https://www.instagram.com/defoldthelabel" target="_blank" rel="noopener">Instagram · @defoldthelabel</a>
+      <a href="#" data-placeholder aria-label="WhatsApp (number to be added)">WhatsApp</a>
+      <span>Bengaluru, India</span>
+    </div>
+    <p class="copyright">© 2026 DÈFOLD</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
