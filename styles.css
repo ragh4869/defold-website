@@ -234,7 +234,9 @@ a.contact-card:hover { border-color: var(--ink); }
 .book-mock-title { font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.1; }
 .book-mock-by { font-size: 0.7rem; letter-spacing: 0.24em; }
 .book-cover img.book-real { width: min(320px, 80%); box-shadow: 18px 22px 0 var(--tint), 0 20px 40px rgba(0,0,0,.18); }
-.book-text p { color: var(--ink-soft); max-width: 34rem; }
+.book-sub { font-family: var(--serif); font-size: 1.5rem; color: var(--ink) !important; line-height: 1.3; }
+.book-text p:not(.book-sub) { color: var(--ink-soft); max-width: 34rem; }
+.book-text .book-sub { max-width: 34rem; }
 .book-price { font-family: var(--serif); font-size: 2.4rem; color: var(--ink) !important; margin: 1rem 0 1.4rem; }
 .book-actions { display: flex; flex-wrap: wrap; gap: 1rem; }
 .book-note { font-size: 0.85rem; margin-top: 1rem; }
