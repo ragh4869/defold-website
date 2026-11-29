@@ -167,4 +167,17 @@ form.addEventListener("submit", async e => {
   }
 });
 
+// Book. When an online payment link exists (Razorpay, Instamojo, etc.), put it in BOOK_PAYMENT_URL.
+// Until then, "Buy the book" opens a WhatsApp message to order it.
+const BOOK_PAYMENT_URL = "";
+const buyBook = document.getElementById("buy-book");
+if (BOOK_PAYMENT_URL) {
+  buyBook.href = BOOK_PAYMENT_URL;
+  buyBook.textContent = "Buy now · ₹499";
+} else {
+  buyBook.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi DÈFOLD, I'd like to buy The Ultimate Fashion & Style Guide (₹499).")}`;
+  buyBook.textContent = "Buy on WhatsApp · ₹499";
+  document.getElementById("book-note").textContent = "Message us on WhatsApp and we'll send you the payment details and your copy.";
+}
+
 renderProducts();
