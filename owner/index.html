@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orders · DÈFOLD owner</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="../track/orders.css"></head><body>
+<header><a class="brand" href="../"><img src="../logo.png" alt="DÈFOLD"><span>Orders</span></a>
+<div><button class="ghost small hidden" id="logout">Log out</button></div></header>
+<main>
+<div id="login" class="card narrow hidden"><h1>Owner login</h1><form id="lf"><label>Email</label><input type="email" name="email" required><label>Password</label><input type="password" name="password" required><br><br><button>Log in</button><div class="err" id="lerr"></div></form></div>
+
+<div id="app" class="hidden">
+ <div id="list">
+  <div class="toolbar"><h1 style="margin:0;flex:1">Orders</h1>
+   <input id="q" placeholder="Search name, #, phone…"><select id="fs"><option value="">All statuses</option></select>
+   <button id="newBtn">+ New order</button></div>
+  <div class="card" style="padding:0 8px"><table><thead><tr><th>#</th><th>Customer</th><th>Type</th><th>Items</th><th>Total</th><th>Due</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table>
+   <p id="empty" class="muted" style="padding:12px">No orders yet. Click "New order" to add your first one.</p></div>
+ </div>
+
+ <div id="editor" class="hidden">
+  <p><button class="ghost small" id="back">← All orders</button></p>
+  <h1 id="etitle">New order</h1>
+  <div class="split">
+   <div>
+    <form id="of" class="card"><h2>Customer</h2>
+     <div class="row"><div><label>Name *</label><input name="customerName" required></div><div><label>Phone</label><input name="phone"></div></div>
+     <label>Email</label><input name="email" type="email"><label>Delivery address</label><textarea name="address"></textarea>
+     <div class="row"><div><label>Order type</label><select name="orderType" id="otype"></select></div><div><label>Came from</label><select name="source" id="osource"></select></div></div>
+     <h2 style="margin-top:18px">Measurements</h2>
+     <div class="row" style="max-width:200px"><div><label>Unit</label><select name="measurementUnit"><option value="in">inches</option><option value="cm">cm</option></select></div></div>
+     <div class="mgrid" id="mgrid"></div>
+     <label>Measurement notes (private)</label><textarea name="measurementNotes" placeholder="e.g. prefers a relaxed fit, left shoulder slightly lower"></textarea>
+     <h2 style="margin-top:18px">Items</h2>
+     <div class="itemrow muted" style="font-size:12px"><span>Item</span><span>Fabric</span><span>Size</span><span>Colour</span><span>Qty</span><span>Price each</span><span></span></div>
+     <div id="items"></div><button type="button" class="ghost small" id="addItem">+ Add item</button>
+     <div class="row" style="margin-top:8px"><div><label>Currency</label><input name="currency" value="INR"></div><div><label>Advance paid</label><input type="number" min="0" step="0.01" name="advancePaid"></div><div><label>Due date</label><input type="date" name="dueDate"></div></div>
+     <label>Internal notes (customer can't see these)</label><textarea name="notes"></textarea>
+     <p><strong id="etotal"></strong></p><button id="saveBtn">Save order</button><span class="muted" id="saved"></span><div class="err" id="oerr"></div>
+    </form>
+   </div>
+   <div id="side" class="hidden">
+    <div class="card"><h2>Status</h2><div>Now: <span class="pill" id="cur"></span></div>
+     <label>Change to</label><select id="ns"></select><label>Note for the customer (optional)</label><input id="nn" placeholder="e.g. Tracking no. AB123">
+     <br><br><button id="setStatus">Update status</button></div>
+    <div class="card"><h2>Customer link</h2><p class="muted">Send this to the customer so they can follow the order and message you.</p>
+     <div class="linkbox"><input id="link" readonly><button class="small" id="copy">Copy</button></div></div>
+    <div class="card"><h2>Messages</h2><div id="comments"></div><form id="cf"><textarea name="text" placeholder="Reply to the customer…" required></textarea><br><br><button>Send reply</button></form></div>
+    <div class="card"><h2>History</h2><ul class="timeline" id="timeline"></ul></div>
+   </div>
+  </div>
+ </div>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script><script src="../track/config.js"></script><script src="../track/db.js"></script><script src="../track/common.js"></script><script>
+if (!window.DB) { document.querySelector('main').replaceChildren(el('div', { class: 'card' }, el('p', {}, "Order tracking isn't switched on yet. Please message us on Instagram @defoldthelabel."))); throw new Error('DB not configured'); }
+
+let MEAS = [], orders = [], current = null;
+async function start() {
+  const meta = { statuses: STATUSES, orderTypes: ORDER_TYPES, sources: SOURCES, measurements: MEASUREMENTS, admin: await DB.isOwner() };
+  $('#fs').append(...STATUSES.map((s) => el('option', { value: s }, s)));
+  $('#otype').append(...meta.orderTypes.map((s) => el('option', { value: s }, s)));
+  $('#osource').append(...meta.sources.map((s) => el('option', { value: s }, s)));
+  MEAS = meta.measurements;
+  $('#mgrid').append(...MEAS.map((m) => el('div', {}, el('label', {}, m), el('input', { 'data-m': m, inputmode: 'decimal' }))));
+  $('#ns').replaceChildren(...STATUSES.map((s) => el('option', { value: s }, s)));
+  meta.admin ? enter() : $('#login').classList.remove('hidden');
+}
+async function enter() { $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); $('#logout').classList.remove('hidden'); await loadList(); route(); }
+$('#lf').onsubmit = async (e) => { e.preventDefault(); try { await DB.login(e.target.email.value, e.target.password.value); enter(); } catch (x) { $('#lerr').textContent = x.message; } };
+$('#logout').onclick = async () => { await DB.logout(); location.reload(); };
+
+async function loadList() { orders = await DB.listOrders(); drawList(); }
+function drawList() {
+  const q = $('#q').value.toLowerCase(), s = $('#fs').value;
+  const shown = orders.filter((o) => (!s || o.status === s) && (!q || [o.number, o.customerName, o.phone, o.email].join(' ').toLowerCase().includes(q)));
+  $('#empty').classList.toggle('hidden', shown.length > 0);
+  $('#rows').replaceChildren(...shown.map((o) => el('tr', { class: 'click', onclick: () => { location.hash = o.id; } },
+    el('td', {}, '#' + o.number), el('td', {}, o.customerName, o.unreadByOwner ? el('span', { class: 'dot', title: 'New customer message' }) : null),
+    el('td', {}, o.orderType || ''), el('td', {}, o.items.map((i) => i.qty + '× ' + i.name).join(', ')), el('td', {}, money(o.total, o.currency)),
+    el('td', {}, day(o.dueDate)), el('td', {}, el('span', { class: 'pill ' + o.status.replace(/\s/g, '') }, o.status)))));
+}
+$('#q').oninput = drawList; $('#fs').onchange = drawList;
+$('#newBtn').onclick = () => { location.hash = 'new'; };
+$('#back').onclick = () => { location.hash = ''; };
+window.onhashchange = route;
+
+async function route() {
+  const h = location.hash.slice(1);
+  $('#list').classList.toggle('hidden', !!h); $('#editor').classList.toggle('hidden', !h);
+  if (!h) { current = null; return loadList(); }
+  $('#oerr').textContent = ''; $('#saved').textContent = '';
+  if (h === 'new') { current = null; fillForm({ items: [{}], currency: 'INR' }); $('#etitle').textContent = 'New order'; $('#side').classList.add('hidden'); return; }
+  try { current = await DB.getOrder(h); } catch (x) { $('#oerr').textContent = x.message; return; }
+  fillForm(current); drawSide();
+}
+function itemRow(it = {}) {
+  const r = el('div', { class: 'itemrow' },
+    el('input', { placeholder: 'e.g. Linen kurta', 'data-k': 'name', value: it.name || '' }), el('input', { placeholder: 'Cotton mul', 'data-k': 'fabric', value: it.fabric || '' }), el('input', { placeholder: 'M', 'data-k': 'size', value: it.size || '' }),
+    el('input', { placeholder: 'Ivory', 'data-k': 'color', value: it.color || '' }), el('input', { type: 'number', min: 1, 'data-k': 'qty', value: it.qty || 1 }),
+    el('input', { type: 'number', min: 0, step: '0.01', 'data-k': 'price', value: it.price ?? '' }),
+    el('button', { type: 'button', class: 'ghost small', title: 'Remove', onclick: () => { r.remove(); calc(); } }, '×'));
+  r.oninput = calc; return r;
+}
+function readItems() { return [...$('#items').children].map((r) => Object.fromEntries([...r.querySelectorAll('input')].map((i) => [i.dataset.k, i.value]))); }
+function calc() { const c = $('#of').currency.value || 'INR'; const t = readItems().reduce((s, i) => s + (+i.qty || 0) * (+i.price || 0), 0);
+  const adv = +$('#of').advancePaid.value || 0; $('#etotal').textContent = 'Total ' + money(t, c) + '   ·   Advance ' + money(adv, c) + '   ·   Balance ' + money(t - adv, c); }
+$('#of').addEventListener('input', calc);
+$('#addItem').onclick = () => { $('#items').append(itemRow()); };
+function fillForm(o) {
+  const f = $('#of'); const defs = { currency: 'INR', orderType: f.orderType.options[0]?.value, source: f.source.options[0]?.value, measurementUnit: 'in' };
+  for (const k of ['customerName', 'phone', 'email', 'address', 'currency', 'dueDate', 'notes', 'orderType', 'source', 'measurementUnit', 'measurementNotes', 'advancePaid']) f[k].value = o[k] ?? defs[k] ?? '';
+  document.querySelectorAll('[data-m]').forEach((i) => { i.value = (o.measurements || {})[i.dataset.m] || ''; });
+  $('#items').replaceChildren(...(o.items.length ? o.items : [{}]).map(itemRow)); calc();
+}
+$('#of').onsubmit = async (e) => { e.preventDefault(); const f = e.target;
+  const body = Object.fromEntries(['customerName', 'phone', 'email', 'address', 'currency', 'dueDate', 'notes', 'orderType', 'source', 'measurementUnit', 'measurementNotes', 'advancePaid'].map((k) => [k, f[k].value]));
+  body.measurements = Object.fromEntries([...document.querySelectorAll('[data-m]')].map((i) => [i.dataset.m, i.value]));
+  body.items = readItems();
+  try {
+    if (current) { current = await DB.updateOrder(current.id, body); drawSide(); $('#saved').textContent = '  Saved'; }
+    else { const o = await DB.createOrder(body); location.hash = o.id; }
+    $('#oerr').textContent = '';
+  } catch (x) { $('#oerr').textContent = x.message; } };
+function drawSide() {
+  const o = current; $('#side').classList.remove('hidden'); $('#etitle').textContent = 'Order #' + o.number + ' · ' + o.customerName;
+  $('#cur').textContent = o.status; $('#cur').className = 'pill ' + o.status.replace(/\s/g, '');
+  const i = STATUSES.indexOf(o.status); $('#ns').value = STATUSES[Math.min(i + 1, STATUSES.length - 2)] || o.status;
+  $('#link').value = orderLink(o.token);
+  renderComments($('#comments'), o.comments, 'owner'); renderTimeline($('#timeline'), o.history);
+}
+$('#setStatus').onclick = async () => { try { current = await DB.setStatus(current.id, $('#ns').value, $('#nn').value); $('#nn').value = ''; drawSide(); } catch (x) { alert(x.message); } };
+$('#copy').onclick = () => { navigator.clipboard.writeText($('#link').value); $('#copy').textContent = 'Copied'; setTimeout(() => $('#copy').textContent = 'Copy', 1500); };
+$('#cf').onsubmit = async (e) => { e.preventDefault(); const t = e.target.text;
+  try { current = await DB.addOwnerComment(current.id, t.value); t.value = ''; drawSide(); } catch (x) { alert(x.message); } };
+start();
+</script></body></html>
