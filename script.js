@@ -112,14 +112,16 @@ window.addEventListener("scroll", () => header.classList.toggle("scrolled", wind
 
 // Order inquiry form.
 // The site has no server yet, so an inquiry is sent as a message:
-// to WhatsApp if WHATSAPP_NUMBER is set, otherwise as an Instagram DM (text copied for pasting).
-const WHATSAPP_NUMBER = ""; // e.g. "919876543210" (country code, no + or spaces)
+// the customer picks WhatsApp, Instagram DM (text copied for pasting) or email.
+const WHATSAPP_NUMBER = "919900135991";
+const EMAIL = "defoldthelabel@gmail.com";
 const INSTAGRAM_DM = "https://ig.me/m/defoldthelabel";
 
 const form = document.getElementById("order-form");
 const status = document.getElementById("form-status");
 form.addEventListener("submit", async e => {
   e.preventDefault();
+  const via = (e.submitter && e.submitter.value) || "whatsapp";
   let ok = true;
   form.querySelectorAll("[required]").forEach(el => {
     const bad = !el.value.trim();
@@ -145,9 +147,13 @@ form.addEventListener("submit", async e => {
     d.notes && `Details: ${d.notes}`,
   ].filter(Boolean).join("\n");
 
-  if (WHATSAPP_NUMBER) {
+  if (via === "whatsapp") {
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
     status.textContent = "WhatsApp is opening with your inquiry. Just press send.";
+  } else if (via === "email") {
+    const subject = `Order inquiry from ${d.name}`;
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
+    status.textContent = `Your email app is opening with your inquiry. If it doesn't, email us at ${EMAIL}.`;
   } else {
     try { await navigator.clipboard.writeText(msg); } catch (_) {}
     window.open(INSTAGRAM_DM, "_blank", "noopener");
