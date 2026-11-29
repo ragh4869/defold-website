@@ -154,14 +154,26 @@
     </section>
 
     <!-- ORDER INQUIRY -->
+    <section id="record" class="section record" hidden>
+      <div class="section-head">
+        <p class="eyebrow">Track record</p>
+        <h2><span id="rec-count"></span> orders delivered</h2>
+        <p class="section-sub">Measured from every order we've tracked, against the date each customer asked for.</p>
+      </div>
+      <div class="record-grid">
+        <div class="record-stat"><span class="record-num" id="rec-early"></span><span class="record-label">days ahead of the deadline, on average</span></div>
+        <div class="record-stat"><span class="record-num" id="rec-ontime"></span><span class="record-label">delivered on or before the date asked for</span></div>
+        <div class="record-stat"><span class="record-num" id="rec-days"></span><span class="record-label">days from order to delivery, on average</span></div>
+      </div>
+    </section>
     <section id="order" class="section section-dark">
       <div class="order-wrap">
         <div class="order-intro">
           <p class="eyebrow">Order inquiry</p>
           <h2>Tell us what you'd like.</h2>
-          <p>Choose a piece or describe your idea, share your measurements, and we'll confirm the details, price and timing. Once your order is confirmed you'll be able to follow its progress online.</p>
+          <p>Choose a piece or describe your idea, share your measurements, and we'll confirm the details, price and timing. Please send your request at least 3 days before you need it. Once your order is confirmed you'll be able to follow its progress online.</p>
           <ol class="steps">
-            <li><span>1</span>Send your inquiry</li>
+            <li><span>1</span>Send your request</li>
             <li><span>2</span>We confirm details and price</li>
             <li><span>3</span>Track your order and leave comments</li>
           </ol>
@@ -187,10 +199,15 @@
               </select>
             </label>
           </div>
-          <label>Details, measurements or questions<textarea name="notes" rows="4" placeholder="e.g. occasion, colour, measurements, what needs adjusting, date you need it by"></textarea></label>
-          <p class="send-label">Send your inquiry by</p>
+          <label>Details, measurements or questions<textarea name="notes" rows="4" placeholder="e.g. occasion, colour, measurements, what needs adjusting"></textarea></label>
+          <label>Needed by<input name="needed_by" type="date" id="needed-by" required></label>
+          <p class="field-hint" id="needed-by-hint">We need at least 3 days.</p>
           <div class="send-options">
-            <button type="submit" name="via" value="whatsapp" class="btn btn-light">WhatsApp</button>
+            <button type="submit" name="via" value="request" class="btn btn-light">Send request</button>
+          </div>
+          <p class="send-label">Or send it as a message on</p>
+          <div class="send-options">
+            <button type="submit" name="via" value="whatsapp" class="btn btn-outline-light">WhatsApp</button>
             <button type="submit" name="via" value="instagram" class="btn btn-outline-light">Instagram</button>
             <button type="submit" name="via" value="email" class="btn btn-outline-light">Email</button>
           </div>
@@ -259,6 +276,9 @@
     <p class="copyright">© 2026 DÈFOLD</p>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="track/config.js"></script>
+  <script src="track/db.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

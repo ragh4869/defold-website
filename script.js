@@ -117,8 +117,16 @@ const header = document.querySelector(".site-header");
 window.addEventListener("scroll", () => header.classList.toggle("scrolled", window.scrollY > 10), { passive: true });
 
 // Order inquiry form.
-// The site has no server yet, so an inquiry is sent as a message:
-// the customer picks WhatsApp, Instagram DM (text copied for pasting) or email.
+// "Send request" saves it to the owner's requests inbox (Supabase, see track/db.js).
+// The customer can instead send it as a WhatsApp, Instagram DM (text copied for pasting) or email message.
+const MIN_NOTICE_DAYS = 3; // keep in step with request_min_days() in the database
+const SERVICE_NAMES = { measure: "Made to measure", custom: "Customisation", alteration: "Alteration" };
+const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const minNeededBy = () => { const d = new Date(); d.setDate(d.getDate() + MIN_NOTICE_DAYS); return isoDate(d); };
+const neededBy = document.getElementById("needed-by");
+neededBy.min = minNeededBy();
+document.getElementById("needed-by-hint").textContent =
+  `We need at least ${MIN_NOTICE_DAYS} days, so the earliest date is ${new Date(minNeededBy() + "T00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}.`;
 const WHATSAPP_NUMBER = "919900135991";
 const EMAIL = "defoldthelabel@gmail.com";
 const INSTAGRAM_DM = "https://ig.me/m/defoldthelabel";
@@ -138,7 +146,12 @@ form.addEventListener("submit", async e => {
   const badEmail = email.value.trim() && !/^\S+@\S+\.\S+$/.test(email.value);
   email.classList.toggle("invalid", !!badEmail);
   if (badEmail) ok = false;
-  if (!ok) { status.textContent = "Please add your name and a phone or WhatsApp number (and check the email, if given)."; return; }
+  if (!ok) { status.textContent = "Please add your name, a phone or WhatsApp number and the date you need it by (and check the email, if given)."; return; }
+  if (neededBy.value < minNeededBy()) {
+    neededBy.classList.add("invalid");
+    status.textContent = `We need at least ${MIN_NOTICE_DAYS} days to make your piece, so please choose a later date.`;
+    return;
+  }
 
   const d = Object.fromEntries(new FormData(form));
   const service = serviceSelect.options[serviceSelect.selectedIndex].text;
@@ -150,8 +163,23 @@ form.addEventListener("submit", async e => {
     d.email && `Email: ${d.email}`,
     `Service: ${service}`,
     piece && `Piece: ${piece}`,
+    `Needed by: ${new Date(d.needed_by + "T00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`,
     d.notes && `Details: ${d.notes}`,
   ].filter(Boolean).join("\n");
+
+  if (via === "request") {
+    if (!window.DB) { status.textContent = "Requests can't be sent right now. Please use WhatsApp instead."; return; }
+    const btns = form.querySelectorAll("button"); btns.forEach(b => b.disabled = true);
+    status.textContent = "Sending your request…";
+    try {
+      const r = await window.DB.submitRequest({ name: d.name, phone: d.phone, email: d.email, service: SERVICE_NAMES[d.service] || "Made to measure", piece, details: d.notes, neededBy: d.needed_by });
+      window.location.href = `track/request.html?r=${r.token}&new=1`;
+    } catch (err) {
+      status.textContent = err.message;
+      btns.forEach(b => b.disabled = false);
+    }
+    return;
+  }
 
   if (via === "whatsapp") {
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
@@ -181,3 +209,17 @@ if (BOOK_PAYMENT_URL) {
 }
 
 renderProducts();
+
+// Track record: shown once at least RECORD_MIN_ORDERS orders have been delivered.
+const RECORD_MIN_ORDERS = 100;
+if (window.DB && window.DB.publicStats) {
+  window.DB.publicStats().then(st => {
+    if (!st || st.completed < RECORD_MIN_ORDERS || !st.withDeadline) return;
+    const early = Number(st.avgDaysEarly);
+    document.getElementById("rec-count").textContent = st.completed.toLocaleString();
+    document.getElementById("rec-early").textContent = early > 0 ? early.toFixed(1) : "0";
+    document.getElementById("rec-ontime").textContent = `${st.onTimePct}%`;
+    document.getElementById("rec-days").textContent = Number(st.avgDaysToDeliver).toFixed(0);
+    document.getElementById("record").hidden = false;
+  }).catch(() => {});
+}
