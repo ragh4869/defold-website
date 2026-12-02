@@ -4,17 +4,13 @@ document.querySelectorAll("[data-track-link]").forEach(a => {
   if (TRACK_URL) a.href = TRACK_URL; else a.remove();
 });
 
-// DeFold showcase site, v1 draft.
-// Products: names, prices and fabrics are placeholders (guesses). Photos with `img` come from @defoldthelabel.
+// Featured pieces. Photos come from @defoldthelabel. Add a price as e.g. "₹4,500", or leave it empty for "Price on request".
+// Men's pieces: add them here with category "men" and a photo in images/. Until then the Men filter shows a "made to order" card.
 const PRODUCTS = [
-  { id: "black-lehenga",  name: "Noir Lehenga",         category: "women", fabric: "Fabric to be confirmed", price: "₹—", tag: "Made to measure", img: "images/black-lehenga.jpg" },
-  { id: "rust-anarkali",  name: "Rust Tiered Anarkali", category: "women", fabric: "Fabric to be confirmed", price: "₹—", tag: "New",             img: "images/rust-flared-dress.jpg" },
-  { id: "pink-set",       name: "Rani Pink Set",        category: "women", fabric: "Fabric to be confirmed", price: "₹—", tag: "",                img: "images/pink-arch-set.jpg" },
-  { id: "pink-saree",     name: "Pink Saree",           category: "women", fabric: "Fabric to be confirmed", price: "₹—", tag: "",                img: "images/pink-saree-jewellery.jpg" },
-  { id: "linen-shirt",    name: "Classic Linen Shirt",  category: "men",   fabric: "Pure linen",          price: "₹3,200", tag: "",          ph: "ph-2" },
-  { id: "kurta-set",      name: "Kurta Set",            category: "men",   fabric: "Handloom cotton",     price: "₹5,200", tag: "New",       ph: "ph-4" },
-  { id: "tailored-trouser", name: "Tailored Trouser",   category: "men",   fabric: "Cotton twill",        price: "₹3,400", tag: "",          ph: "ph-5" },
-  { id: "bandhgala",      name: "Bandhgala Jacket",     category: "men",   fabric: "Cotton khadi",        price: "₹6,500", tag: "Custom",    ph: "ph-3" },
+  { id: "black-lehenga", name: "Black lehenga",     category: "women", fabric: "Made to measure", price: "", tag: "", img: "images/black-lehenga.jpg" },
+  { id: "rust-anarkali", name: "Rust tiered dress", category: "women", fabric: "Custom design, sketch to finished piece", price: "", tag: "Custom", img: "images/rust-flared-dress.jpg" },
+  { id: "pink-set",      name: "Pink festive set",  category: "women", fabric: "Made to measure", price: "", tag: "", img: "images/pink-arch-set.jpg" },
+  { id: "pink-saree",    name: "Pink saree",        category: "women", fabric: "Styled to order", price: "", tag: "", img: "images/pink-saree-jewellery.jpg" },
 ];
 
 // Latest Instagram posts. To show a new post: save its photo in images/ and add it at the TOP of this list.
@@ -41,26 +37,37 @@ const serviceSelect = document.getElementById("service-select");
 
 function renderProducts(filter = "all") {
   grid.innerHTML = "";
-  PRODUCTS.filter(p => filter === "all" || p.category === filter).forEach((p, i) => {
+  const list = PRODUCTS.filter(p => filter === "all" || p.category === filter);
+  list.forEach((p, i) => {
     const card = document.createElement("article");
     card.className = "product";
     card.style.animationDelay = `${i * 50}ms`;
     card.innerHTML = `
       <div class="product-media">
         ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ""}
-        ${p.img
-          ? `<div class="photo"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>`
-          : `<div class="ph ${p.ph}" role="img" aria-label="Placeholder photo of ${p.name}"><span class="ph-label">Product photo</span></div>`}
+        <div class="photo"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>
       </div>
       <div class="product-info">
         <h3>${p.name}</h3>
-        <span class="price">${p.price === "₹—" ? "Price on request" : p.price}</span>
+        <span class="price">${p.price || "Price on request"}</span>
       </div>
       <p class="meta">${p.fabric}</p>
       <button class="product-inquire" data-id="${p.id}">Inquire</button>
     `;
     grid.appendChild(card);
   });
+  if (!PRODUCTS.some(p => p.category === "men") && filter !== "women") {
+    const card = document.createElement("article");
+    card.className = "product product-note";
+    card.innerHTML = `
+      <div class="note-box">
+        <p class="eyebrow">Men's wear</p>
+        <h3>Shirts, kurtas, trousers and jackets, made to order.</h3>
+        <p>Tell us what you have in mind and we'll design it with you, in cotton and natural fabrics.</p>
+        <a href="#order" class="link-line" data-service="custom">Start a men's order</a>
+      </div>`;
+    grid.appendChild(card);
+  }
 }
 
 // Fill the inquiry form's piece list
@@ -97,8 +104,9 @@ grid.addEventListener("click", e => {
 });
 
 // Service cards preselect the service in the form
-document.querySelectorAll("[data-service]").forEach(a => {
-  a.addEventListener("click", () => { serviceSelect.value = a.dataset.service; });
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-service]");
+  if (a) serviceSelect.value = a.dataset.service;
 });
 
 // Mobile nav

@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Track your order · DÈFOLD</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="orders.css"></head><body>
+<title>Track your order · DÈFOLD</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="orders.css?v=4"></head><body>
 <header><a class="brand" href="../"><img src="../logo.png" alt="DÈFOLD"></a><a class="backlink" href="../">← Back to site</a></header>
 <main class="narrow"><div class="card">
 <h1>Track your order</h1><p class="muted">Enter your order number and the email or phone number you ordered with.</p>
 <form id="f"><label>Order number</label><input name="number" inputmode="numeric" placeholder="e.g. 1001" required>
 <label>Email or phone</label><input name="contact" required><br><br><button>Find my order</button><div id="err" class="err"></div></form>
 </div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script><script src="config.js"></script><script src="db.js"></script><script src="common.js"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script><script src="config.js?v=4"></script><script src="db.js?v=4"></script><script src="common.js?v=4"></script><script>
 if (!window.DB) { document.querySelector('main').replaceChildren(el('div', { class: 'card' }, el('p', {}, "Order tracking isn't switched on yet. Please message us on Instagram @defoldthelabel."))); throw new Error('DB not configured'); }
 
 $('#f').onsubmit = async (e) => { e.preventDefault(); $('#err').textContent = '';
