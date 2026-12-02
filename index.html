@@ -14,10 +14,27 @@
   <meta property="og:image" content="https://ragh4869.github.io/defold-website/images/black-lehenga.jpg">
   <meta property="og:image:alt" content="A DÈFOLD black lehenga photographed under festive lights">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://ragh4869.github.io/defold-website/">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    "name": "DÈFOLD",
+    "description": "Custom designs, made-to-measure clothing and alterations for women and men, in quality cotton and natural fabrics.",
+    "url": "https://ragh4869.github.io/defold-website/",
+    "logo": "https://ragh4869.github.io/defold-website/logo.png",
+    "image": "https://ragh4869.github.io/defold-website/images/black-lehenga.jpg",
+    "telephone": "+91-9900135991",
+    "email": "defoldthelabel@gmail.com",
+    "address": { "@type": "PostalAddress", "addressLocality": "Bengaluru", "addressRegion": "Karnataka", "addressCountry": "IN" },
+    "areaServed": "IN",
+    "sameAs": ["https://www.instagram.com/defoldthelabel"]
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 
@@ -138,6 +155,15 @@
       </div>
     </section>
 
+    <!-- REVIEWS: filled from REVIEWS in script.js; stays hidden while that list is empty -->
+    <section id="reviews" class="section reviews" hidden>
+      <div class="section-head">
+        <p class="eyebrow">Kind words</p>
+        <h2>From our customers</h2>
+      </div>
+      <div class="review-grid" id="review-grid"></div>
+    </section>
+
     <!-- BOOK -->
     <section id="book" class="section book">
       <div class="book-cover">
@@ -204,6 +230,22 @@
             </label>
           </div>
           <label>Details, measurements or questions<textarea name="notes" rows="4" placeholder="e.g. occasion, colour, measurements, what needs adjusting"></textarea></label>
+          <details class="measure-guide" id="measure-guide">
+            <summary>How to measure yourself</summary>
+            <div class="measure-body">
+              <p>Use a soft tape, wear light clothes and keep the tape snug but not tight. Ask someone to help if you can. Inches or centimetres are both fine, just tell us which.</p>
+              <dl>
+                <div><dt>Bust / chest</dt><dd>Around the fullest part, under the arms, tape level across the back.</dd></div>
+                <div><dt>Waist</dt><dd>Around the narrowest part, usually just above the belly button.</dd></div>
+                <div><dt>Hip</dt><dd>Around the fullest part of the hips and seat, feet together.</dd></div>
+                <div><dt>Shoulder</dt><dd>Across the back, from the tip of one shoulder to the other.</dd></div>
+                <div><dt>Sleeve length</dt><dd>From the shoulder tip down to where you want the sleeve to end.</dd></div>
+                <div><dt>Top length</dt><dd>From the highest point of the shoulder, near the neck, down to where you want it to end.</dd></div>
+                <div><dt>Bottom length</dt><dd>From the waist down to where you want trousers or a skirt to end.</dd></div>
+              </dl>
+              <p>Easier still: send us the measurements of a piece that already fits you well, or book a fitting at our Bengaluru studio.</p>
+            </div>
+          </details>
           <label>Needed by<input name="needed_by" type="date" id="needed-by" required></label>
           <p class="field-hint" id="needed-by-hint">We need at least 3 days.</p>
           <div class="send-options">
@@ -219,6 +261,44 @@
         </form>
       </div>
     </section>
+    <!-- FAQ -->
+    <section id="faq" class="section faq section-tint">
+      <div class="section-head">
+        <p class="eyebrow">Questions</p>
+        <h2>Good to know</h2>
+      </div>
+      <div class="faq-list">
+        <details>
+          <summary>How long does an order take?</summary>
+          <p>It depends on the piece. Alterations are quickest and new custom designs take longest. We confirm a date with you before we start, and we need at least 3 days' notice for any order.</p>
+        </details>
+        <details>
+          <summary>How much does a custom piece cost?</summary>
+          <p>Every piece is priced on its design, fabric and detail work. Send us your idea or a reference photo and we'll give you a clear price before anything is made.</p>
+        </details>
+        <details>
+          <summary>How do I pay?</summary>
+          <p>We take an advance to start your order and the balance before delivery. We'll share the payment details when we confirm your order.</p>
+        </details>
+        <details>
+          <summary>Do I need to visit for measurements?</summary>
+          <p>No. You can send your measurements using our <a class="inline-link" href="#measure-guide" data-open-guide>measuring guide</a>, or the measurements of a piece that fits you well. If you're in Bengaluru, you can also book a fitting at our studio.</p>
+        </details>
+        <details>
+          <summary>Do you deliver outside Bengaluru?</summary>
+          <p>Yes, we can send your order to you within India. Tell us your city when you order and we'll confirm delivery time and cost.</p>
+        </details>
+        <details>
+          <summary>Can you alter clothes I already own?</summary>
+          <p>Yes. We refit and readjust your own clothes so you can wear them again. Send us a photo and what needs changing, and we'll tell you the price and time.</p>
+        </details>
+        <details>
+          <summary>How do I follow my order?</summary>
+          <p>Once we accept your order you get a private link. It shows every step, photos of your piece as it's made, and lets you message us. You can also <a class="inline-link" href="track/">look up your order here</a>.</p>
+        </details>
+      </div>
+    </section>
+
     <!-- CONTACT -->
     <section id="contact" class="section contact">
       <div class="section-head">
@@ -256,6 +336,11 @@
     </section>
   </main>
 
+  <a class="wa-float" id="wa-float" href="https://wa.me/919900135991?text=Hi%20D%C3%88FOLD%2C%20I%20have%20a%20question." target="_blank" rel="noopener" aria-label="Chat with DÈFOLD on WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.83 9.83 0 0 0 12.04 2Zm0 18.15h-.01a8.23 8.23 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.25-8.23 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>
+    <span>Chat with us</span>
+  </a>
+
   <footer class="site-footer">
     <div class="footer-brand">
       <img src="logo.png" alt="DÈFOLD" class="footer-logo">
@@ -267,6 +352,7 @@
       <a href="#lookbook">Instagram</a>
       <a href="#about">About</a>
       <a href="#book">The book</a>
+      <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
       <a href="#order">Order inquiry</a>
       <a href="/track" data-track-link>Track your order</a>
@@ -281,8 +367,8 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
-  <script src="track/config.js?v=4"></script>
-  <script src="track/db.js?v=4"></script>
-  <script src="script.js?v=4"></script>
+  <script src="track/config.js?v=5"></script>
+  <script src="track/db.js?v=5"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>
