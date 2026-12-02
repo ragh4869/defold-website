@@ -4,17 +4,13 @@ document.querySelectorAll("[data-track-link]").forEach(a => {
   if (TRACK_URL) a.href = TRACK_URL; else a.remove();
 });
 
-// DeFold showcase site, v1 draft.
-// Products: names, prices and fabrics are placeholders (guesses). Photos with `img` come from @defoldthelabel.
+// Featured pieces. Photos come from @defoldthelabel. Add a price as e.g. "₹4,500", or leave it empty for "Price on request".
+// Men's pieces: add them here with category "men" and a photo in images/. Until then the Men filter shows a "made to order" card.
 const PRODUCTS = [
-  { id: "black-lehenga",  name: "Noir Lehenga",         category: "women", fabric: "Fabric to be confirmed", price: "₹—", tag: "Made to measure", img: "images/black-lehenga.jpg" },
-  { id: "rust-anarkali",  name: "Rust Tiered Anarkali", category: "women", fabric: "Fabric to be confirmed", price: "₹—", tag: "New",             img: "images/rust-flared-dress.jpg" },
-  { id: "pink-set",       name: "Rani Pink Set",        category: "women", fabric: "Fabric to be confirmed", price: "₹—", tag: "",                img: "images/pink-arch-set.jpg" },
-  { id: "pink-saree",     name: "Pink Saree",           category: "women", fabric: "Fabric to be confirmed", price: "₹—", tag: "",                img: "images/pink-saree-jewellery.jpg" },
-  { id: "linen-shirt",    name: "Classic Linen Shirt",  category: "men",   fabric: "Pure linen",          price: "₹3,200", tag: "",          ph: "ph-2" },
-  { id: "kurta-set",      name: "Kurta Set",            category: "men",   fabric: "Handloom cotton",     price: "₹5,200", tag: "New",       ph: "ph-4" },
-  { id: "tailored-trouser", name: "Tailored Trouser",   category: "men",   fabric: "Cotton twill",        price: "₹3,400", tag: "",          ph: "ph-5" },
-  { id: "bandhgala",      name: "Bandhgala Jacket",     category: "men",   fabric: "Cotton khadi",        price: "₹6,500", tag: "Custom",    ph: "ph-3" },
+  { id: "black-lehenga", name: "Black lehenga",     category: "women", fabric: "Made to measure", price: "", tag: "", img: "images/black-lehenga.jpg" },
+  { id: "rust-anarkali", name: "Rust tiered dress", category: "women", fabric: "Custom design, sketch to finished piece", price: "", tag: "Custom", img: "images/rust-flared-dress.jpg" },
+  { id: "pink-set",      name: "Pink festive set",  category: "women", fabric: "Made to measure", price: "", tag: "", img: "images/pink-arch-set.jpg" },
+  { id: "pink-saree",    name: "Pink saree",        category: "women", fabric: "Styled to order", price: "", tag: "", img: "images/pink-saree-jewellery.jpg" },
 ];
 
 // Latest Instagram posts. To show a new post: save its photo in images/ and add it at the TOP of this list.
@@ -41,26 +37,37 @@ const serviceSelect = document.getElementById("service-select");
 
 function renderProducts(filter = "all") {
   grid.innerHTML = "";
-  PRODUCTS.filter(p => filter === "all" || p.category === filter).forEach((p, i) => {
+  const list = PRODUCTS.filter(p => filter === "all" || p.category === filter);
+  list.forEach((p, i) => {
     const card = document.createElement("article");
     card.className = "product";
     card.style.animationDelay = `${i * 50}ms`;
     card.innerHTML = `
       <div class="product-media">
         ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ""}
-        ${p.img
-          ? `<div class="photo"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>`
-          : `<div class="ph ${p.ph}" role="img" aria-label="Placeholder photo of ${p.name}"><span class="ph-label">Product photo</span></div>`}
+        <div class="photo"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>
       </div>
       <div class="product-info">
         <h3>${p.name}</h3>
-        <span class="price">${p.price === "₹—" ? "Price on request" : p.price}</span>
+        <span class="price">${p.price || "Price on request"}</span>
       </div>
       <p class="meta">${p.fabric}</p>
       <button class="product-inquire" data-id="${p.id}">Inquire</button>
     `;
     grid.appendChild(card);
   });
+  if (!PRODUCTS.some(p => p.category === "men") && filter !== "women") {
+    const card = document.createElement("article");
+    card.className = "product product-note";
+    card.innerHTML = `
+      <div class="note-box">
+        <p class="eyebrow">Men's wear</p>
+        <h3>Shirts, kurtas, trousers and jackets, made to order.</h3>
+        <p>Tell us what you have in mind and we'll design it with you, in cotton and natural fabrics.</p>
+        <a href="#order" class="link-line" data-service="custom">Start a men's order</a>
+      </div>`;
+    grid.appendChild(card);
+  }
 }
 
 // Fill the inquiry form's piece list
@@ -97,8 +104,9 @@ grid.addEventListener("click", e => {
 });
 
 // Service cards preselect the service in the form
-document.querySelectorAll("[data-service]").forEach(a => {
-  a.addEventListener("click", () => { serviceSelect.value = a.dataset.service; });
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-service]");
+  if (a) serviceSelect.value = a.dataset.service;
 });
 
 // Mobile nav
@@ -122,7 +130,9 @@ window.addEventListener("scroll", () => header.classList.toggle("scrolled", wind
 const MIN_NOTICE_DAYS = 3; // keep in step with request_min_days() in the database
 const SERVICE_NAMES = { measure: "Made to measure", custom: "Customisation", alteration: "Alteration" };
 const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const minNeededBy = () => { const d = new Date(); d.setDate(d.getDate() + MIN_NOTICE_DAYS); return isoDate(d); };
+// Count days from today's date in India, like the database does, so customers abroad see the same earliest date.
+const todayInIndia = () => { const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()).split("-").map(Number); return new Date(y, m - 1, d); };
+const minNeededBy = () => { const d = todayInIndia(); d.setDate(d.getDate() + MIN_NOTICE_DAYS); return isoDate(d); };
 const neededBy = document.getElementById("needed-by");
 neededBy.min = minNeededBy();
 document.getElementById("needed-by-hint").textContent =
@@ -132,26 +142,42 @@ const EMAIL = "defoldthelabel@gmail.com";
 const INSTAGRAM_DM = "https://ig.me/m/defoldthelabel";
 
 const form = document.getElementById("order-form");
+// Show a message right under a form field (or clear it when msg is falsy)
+function setFieldError(el, msg) {
+  const label = el.closest("label");
+  let err = label.querySelector(".field-error");
+  if (!err) {
+    err = document.createElement("span");
+    err.className = "field-error"; err.id = `${el.name}-error`;
+    label.appendChild(err);
+  }
+  err.textContent = msg || "";
+  el.classList.toggle("invalid", !!msg);
+  if (msg) { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", err.id); }
+  else { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); }
+}
+form.addEventListener("input", e => { if (e.target.classList.contains("invalid")) setFieldError(e.target, ""); });
 const status = document.getElementById("form-status");
 form.addEventListener("submit", async e => {
   e.preventDefault();
   const via = (e.submitter && e.submitter.value) || "whatsapp";
-  let ok = true;
-  form.querySelectorAll("[required]").forEach(el => {
-    const bad = !el.value.trim();
-    el.classList.toggle("invalid", bad);
-    if (bad) ok = false;
-  });
-  const email = form.elements.email;
-  const badEmail = email.value.trim() && !/^\S+@\S+\.\S+$/.test(email.value);
-  email.classList.toggle("invalid", !!badEmail);
-  if (badEmail) ok = false;
-  if (!ok) { status.textContent = "Please add your name, a phone or WhatsApp number and the date you need it by (and check the email, if given)."; return; }
-  if (neededBy.value < minNeededBy()) {
-    neededBy.classList.add("invalid");
-    status.textContent = `We need at least ${MIN_NOTICE_DAYS} days to make your piece, so please choose a later date.`;
+  const f = form.elements;
+  const errors = [
+    [f.name, !f.name.value.trim() && "Please add your name."],
+    [f.phone, f.phone.value.replace(/\D/g, "").length < 7 && "Please add a phone or WhatsApp number we can reach you on."],
+    [f.email, f.email.value.trim() && !/^\S+@\S+\.\S+$/.test(f.email.value) && "This email doesn't look right. Check it, or leave it empty."],
+    [neededBy, !neededBy.value ? "Please choose the date you need it by."
+      : neededBy.value < minNeededBy() && `We need at least ${MIN_NOTICE_DAYS} days to make your piece, so please choose a later date.`],
+  ];
+  errors.forEach(([el, msg]) => setFieldError(el, msg));
+  const firstBad = errors.find(([, msg]) => msg);
+  if (firstBad) {
+    status.textContent = "Please check the highlighted field" + (errors.filter(([, m]) => m).length > 1 ? "s" : "") + " above.";
+    firstBad[0].scrollIntoView({ behavior: "smooth", block: "center" });
+    firstBad[0].focus({ preventScroll: true });
     return;
   }
+  status.textContent = "";
 
   const d = Object.fromEntries(new FormData(form));
   const service = serviceSelect.options[serviceSelect.selectedIndex].text;
@@ -209,6 +235,48 @@ if (BOOK_PAYMENT_URL) {
 }
 
 renderProducts();
+
+// Customer reviews. Add real ones here (with the customer's OK) and the "From our customers" section appears.
+// Example: { quote: "The fit was perfect and they kept me updated at every step.", name: "Ananya", place: "Bengaluru" },
+const REVIEWS = [
+];
+if (REVIEWS.length) {
+  const rg = document.getElementById("review-grid");
+  REVIEWS.forEach(rv => {
+    const fig = document.createElement("figure");
+    fig.className = "review";
+    const q = document.createElement("blockquote"); q.textContent = `“${rv.quote}”`;
+    const c = document.createElement("figcaption"); c.textContent = [rv.name, rv.place].filter(Boolean).join(", ");
+    fig.append(q, c); rg.appendChild(fig);
+  });
+  document.getElementById("reviews").hidden = false;
+}
+
+// "measuring guide" links open the guide inside the order form
+document.querySelectorAll("[data-open-guide]").forEach(a => a.addEventListener("click", () => {
+  document.getElementById("measure-guide").open = true;
+}));
+
+// Floating WhatsApp button: hide it while the order form or contact section is on screen
+const waFloat = document.getElementById("wa-float");
+if (waFloat && "IntersectionObserver" in window) {
+  const seen = new Set();
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => en.isIntersecting ? seen.add(en.target) : seen.delete(en.target));
+    waFloat.classList.toggle("is-hidden", seen.size > 0);
+  });
+  ["order", "contact"].forEach(id => io.observe(document.getElementById(id)));
+}
+
+// Visitor counts with GoatCounter (free, no cookies). Create a free account at goatcounter.com,
+// then put its code here, e.g. "defold" for https://defold.goatcounter.com. Empty = off.
+const GOATCOUNTER_CODE = "";
+if (GOATCOUNTER_CODE) {
+  const gc = document.createElement("script");
+  gc.async = true; gc.src = "https://gc.zgo.at/count.js";
+  gc.dataset.goatcounter = `https://${GOATCOUNTER_CODE}.goatcounter.com/count`;
+  document.body.appendChild(gc);
+}
 
 // Track record: shown once at least RECORD_MIN_ORDERS orders have been delivered.
 const RECORD_MIN_ORDERS = 100;

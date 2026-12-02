@@ -37,16 +37,6 @@ h2 { font-size: clamp(2rem, 4vw, 3.2rem); }
   font-weight: 500;
 }
 
-/* Draft banner */
-.draft-banner {
-  background: var(--ink);
-  color: var(--paper);
-  text-align: center;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  padding: 0.45rem 1rem;
-}
-
 /* Header */
 .site-header {
   position: sticky; top: 0; z-index: 20;
@@ -272,6 +262,7 @@ a.contact-card:hover { border-color: var(--ink); }
 .order-form select option { color: var(--ink); }
 .order-form textarea { resize: vertical; border: 1px solid #666; padding: 0.75rem; }
 .order-form input:focus, .order-form select:focus, .order-form textarea:focus { outline: none; border-color: var(--paper); }
+.order-form input:focus-visible, .order-form select:focus-visible, .order-form textarea:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 .order-form .invalid { border-color: #e08a7a !important; }
 .order-form button { justify-self: start; margin-top: 0.5rem; }
 .field-hint { margin: -0.7rem 0 0; font-size: 0.8rem; color: #a8a8a8; }
@@ -308,7 +299,10 @@ a.contact-card:hover { border-color: var(--ink); }
   .strip { grid-template-columns: 1fr; }
   .services { grid-template-columns: 1fr; }
   .insta-grid { grid-template-columns: 1fr 1fr; }
-  .contact-grid { grid-template-columns: 1fr 1fr; }
+  .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { padding-top: 1rem; gap: 1.5rem; }
+  .hero-image { aspect-ratio: auto; height: min(42vh, 380px); }
+  .hero-image img { object-position: center 30%; }
   .logo img { height: 38px; }
   .strip > div + div { border-left: 0; border-top: 1px solid var(--line); }
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: 2rem 1rem; }
@@ -320,7 +314,10 @@ a.contact-card:hover { border-color: var(--ink); }
 @media (max-width: 520px) {
   .field-row { grid-template-columns: 1fr; }
   .product-info { flex-direction: column; gap: 0.1rem; }
-  .facts { gap: 1.5rem; }
+  .facts { flex-direction: column; gap: 1.1rem; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .hero-image { height: 34vh; }
+  .hero-actions .btn { flex: 1 1 100%; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -338,3 +335,51 @@ a.contact-card:hover { border-color: var(--ink); }
 .record-num { font-family: var(--serif); font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1; }
 .record-label { color: var(--ink-soft); font-size: 0.95rem; }
 @media (max-width: 700px) { .record-grid { grid-template-columns: 1fr; } }
+
+/* Keyboard focus */
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.section-dark :is(a, button):focus-visible { outline-color: var(--paper); }
+.contact-value { overflow-wrap: anywhere; }
+
+/* Men's made-to-order card in the collection */
+.product-note .note-box { aspect-ratio: 3 / 4; border: 1px solid var(--line); background: var(--tint); padding: 1.6rem; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.6rem; }
+.product-note .eyebrow { margin: 0; }
+.product-note h3 { font-size: 1.45rem; line-height: 1.2; }
+.product-note p { margin: 0; font-size: 0.88rem; color: var(--ink-soft); }
+@media (max-width: 520px) { .product-note .note-box { aspect-ratio: auto; min-height: 16rem; } }
+.facts dt { font-size: 1.5rem; }
+
+/* Inline form errors */
+.field-error { font-size: 0.8rem; letter-spacing: 0; text-transform: none; color: #f0a596; }
+.field-error:empty { display: none; }
+
+/* Measuring guide (inside the dark order form) */
+.measure-guide { border: 1px solid #3a3a3a; padding: 0.9rem 1.1rem; }
+.measure-guide summary { cursor: pointer; font-size: 0.88rem; color: var(--paper); }
+.measure-body { font-size: 0.86rem; color: #cfcfcf; }
+.measure-body p { margin: 0.8rem 0; }
+.measure-body dl { display: grid; gap: 0.6rem; margin: 0; }
+.measure-body dt { color: var(--paper); font-weight: 500; }
+.measure-body dd { margin: 0.1rem 0 0; }
+
+/* FAQ */
+.faq-list { max-width: 52rem; border-top: 1px solid var(--line); }
+.faq-list details { border-bottom: 1px solid var(--line); }
+.faq-list summary { cursor: pointer; list-style: none; padding: 1.25rem 2.5rem 1.25rem 0; position: relative; font-family: var(--serif); font-size: 1.35rem; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: "+"; position: absolute; right: 0.25rem; top: 50%; transform: translateY(-50%); font-family: var(--sans); font-weight: 300; font-size: 1.4rem; }
+.faq-list details[open] summary::after { content: "−"; }
+.faq-list details p { margin: 0 0 1.4rem; max-width: 44rem; color: var(--ink-soft); }
+
+/* Reviews */
+.review-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem; }
+.review { margin: 0; padding: 1.8rem; border: 1px solid var(--line); display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem; }
+.review blockquote { margin: 0; font-family: var(--serif); font-size: 1.3rem; line-height: 1.35; }
+.review figcaption { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* Floating WhatsApp button */
+.wa-float { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 30; display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 1.1rem 0.8rem 0.9rem; background: var(--ink); color: var(--paper); border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.18); font-size: 0.85rem; letter-spacing: 0.04em; transition: opacity .25s, transform .25s; }
+.wa-float:hover { background: #333; }
+.wa-float.is-hidden { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.wa-float:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 520px) { .wa-float { padding: 0.85rem; right: 1rem; bottom: 1rem; } .wa-float span { display: none; } }

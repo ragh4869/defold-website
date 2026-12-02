@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Orders · DÈFOLD owner</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="../track/orders.css"></head><body>
+<title>Orders · DÈFOLD owner</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="../track/orders.css?v=5"></head><body>
 <header><a class="brand" href="../"><img src="../logo.png" alt="DÈFOLD"><span>Orders</span></a>
 <div><button class="ghost small hidden" id="logout">Log out</button></div></header>
 <main>
@@ -55,7 +55,7 @@
   </div>
  </div>
 </div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script><script src="../track/config.js"></script><script src="../track/db.js"></script><script src="../track/common.js"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script><script src="../track/config.js?v=5"></script><script src="../track/db.js?v=5"></script><script src="../track/common.js?v=5"></script><script>
 if (!window.DB) { document.querySelector('main').replaceChildren(el('div', { class: 'card' }, el('p', {}, "Order tracking isn't switched on yet. Please message us on Instagram @defoldthelabel."))); throw new Error('DB not configured'); }
 
 let requests = [];

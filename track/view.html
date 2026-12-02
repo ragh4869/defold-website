@@ -1,5 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your order · DÈFOLD</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="orders.css"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your order · DÈFOLD</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="orders.css?v=5"></head><body>
 <header><a class="brand" href="../"><img src="../logo.png" alt="DÈFOLD"></a><a class="backlink" href="../">← Back to site</a></header>
 <main class="narrow">
 <div id="err" class="err"></div>
@@ -14,7 +14,7 @@
  <div class="card"><h2>Messages</h2><p class="muted">Questions or changes? Leave a message and we'll reply here.</p><div id="comments"></div>
   <form id="cf"><textarea name="text" placeholder="Write a message…" required></textarea><br><br><button>Send</button></form></div>
 </div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script><script src="config.js"></script><script src="db.js"></script><script src="common.js"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script><script src="config.js?v=5"></script><script src="db.js?v=5"></script><script src="common.js?v=5"></script><script>
 if (!window.DB) { document.querySelector('main').replaceChildren(el('div', { class: 'card' }, el('p', {}, "Order tracking isn't switched on yet. Please message us on Instagram @defoldthelabel."))); throw new Error('DB not configured'); }
 
 const token = new URLSearchParams(location.search).get('t') || '';

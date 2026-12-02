@@ -1,0 +1,47 @@
+# Daily reminder for the shop owner: at 9 AM India time, if there are new order requests
+# or unread customer messages, this opens a GitHub issue assigned to the owner, and GitHub emails it.
+# Only counts are sent (no customer names), because issues in this repository are public.
+# Turned off until the DIGEST_KEY secret is added (see SUPABASE-SETUP.md, "Daily reminder").
+name: Daily order reminder
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check requests and messages
+        env:
+          DIGEST_KEY: ${{ secrets.DIGEST_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ -z "$DIGEST_KEY" ]; then echo "DIGEST_KEY secret not set, skipping."; exit 0; fi
+          URL="${SUPABASE_URL:-https://gymfyulngoycpafzckek.supabase.co}"
+          ANON="sb_publishable_3WXzL7VwqBkzfgIZpPvilg_Xw97hbND"
+          D=$(curl -sf -X POST "$URL/rest/v1/rpc/pending_digest" -H "apikey: $ANON" -H "Content-Type: application/json" \
+                -d "$(jq -n --arg k "$DIGEST_KEY" '{p_key: $k}')")
+          echo "$D"
+          REQ=$(echo "$D" | jq -r '.pendingRequests'); MSG=$(echo "$D" | jq -r '.unreadOrders')
+          DUE=$(echo "$D" | jq -r '.dueThisWeek'); SOON=$(echo "$D" | jq -r '.soonestNeededBy // empty')
+          for n in $(gh issue list --label daily-reminder --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Replaced by today's reminder."
+          done
+          if [ "$REQ" = "0" ] && [ "$MSG" = "0" ]; then echo "Nothing waiting."; exit 0; fi
+          plural() { [ "$1" = "1" ] && echo "$1 $2" || echo "$1 $3"; }
+          TITLE="DÈFOLD: $(plural "$REQ" "new request" "new requests"), $(plural "$MSG" "order with unread messages" "orders with unread messages")"
+          BODY="Good morning! Here's what's waiting:
+
+          - **$(plural "$REQ" "order request" "order requests")** waiting for you to accept or reject${SOON:+ (the soonest is needed by $SOON)}
+          - **$(plural "$MSG" "order" "orders")** with customer messages you haven't read
+          - $(plural "$DUE" "order" "orders") due in the next 7 days
+
+          Open your dashboard: https://${OWNER}.github.io/defold-website/owner/
+
+          _This is an automatic daily reminder. It closes itself when the next one is sent._"
+          gh label create daily-reminder --color 000000 --description "Automatic daily order reminder" --force
+          gh issue create --title "$TITLE" --body "$(echo "$BODY" | sed 's/^          //')" --label daily-reminder --assignee "$OWNER"
